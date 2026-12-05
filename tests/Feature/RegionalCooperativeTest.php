@@ -13,11 +13,21 @@ use Tests\TestCase;
 
 /**
  * Menguji identitas koperasi di database regional uji (MariaDB lokal).
- * Koneksi regional diperoleh lewat RegionalDatabaseManager, sama seperti di produksi.
+ * Koneksi regional diperoleh lewat RegionalDatabaseManager, sama seperti di produksi,
+ * dan setiap pendaftaran diperiksa terhadap organisasi dan wilayah di database nasional.
  */
 class RegionalCooperativeTest extends TestCase
 {
     use MenyiapkanDatabaseNasional;
+
+    private const INDUK = '11111111-1111-4111-8111-111111111111';
+    private const UNIT = '22222222-2222-4222-8222-222222222222';
+    private const INDUK_LAIN = '33333333-3333-4333-8333-333333333333';
+    private const UNIT_LAIN = '44444444-4444-4444-8444-444444444444';
+    private const INDUK_RIAU = '55555555-5555-4555-8555-555555555555';
+
+    private const DESA_12 = '1201010001';
+    private const DESA_12B = '1201010002';
 
     private string $koneksi;
 
@@ -28,9 +38,30 @@ class RegionalCooperativeTest extends TestCase
         $this->siapkanDatabaseNasional();
 
         $nasional = DB::connection('kopdes_national');
-        $nasional->table('provinces')->insert([
-            'code' => '12', 'name' => 'Sumatera Utara', 'created_at' => now(), 'updated_at' => now(),
+
+        foreach (['12' => 'Sumatera Utara', '14' => 'Riau'] as $kode => $nama) {
+            $nasional->table('provinces')->insert([
+                'code' => $kode, 'name' => $nama, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        $nasional->table('regencies')->insert([
+            'code' => '1201', 'province_code' => '12', 'name' => 'Tapanuli Selatan', 'created_at' => now(), 'updated_at' => now(),
         ]);
+        $nasional->table('districts')->insert([
+            'code' => '120101', 'regency_code' => '1201', 'name' => 'Sayur Matua', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        foreach ([self::DESA_12, self::DESA_12B] as $desa) {
+            $nasional->table('villages')->insert([
+                'code' => $desa, 'district_code' => '120101', 'name' => "Desa {$desa}", 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        $this->buatOrganisasi(self::INDUK, 'kopdes_induk', '12', null);
+        $this->buatOrganisasi(self::UNIT, 'kopdes_unit', '12', self::INDUK);
+        $this->buatOrganisasi(self::INDUK_LAIN, 'kopdes_induk', '12', null);
+        $this->buatOrganisasi(self::UNIT_LAIN, 'kopdes_unit', '12', self::INDUK_LAIN);
+        $this->buatOrganisasi(self::INDUK_RIAU, 'kopdes_induk', '14', null);
 
         $idRegional = $nasional->table('regional_databases')->insertGetId([
             'province_code' => '12',
@@ -52,48 +83,97 @@ class RegionalCooperativeTest extends TestCase
         $this->siapkanDatabaseRegional($this->koneksi);
     }
 
+    private function buatOrganisasi(string $id, string $tipe, string $provinsi, ?string $induk): void
+    {
+        DB::connection('kopdes_national')->table('organizations')->insert([
+            'id' => $id,
+            'parent_id' => $induk,
+            'type' => $tipe,
+            'name' => "Organisasi {$id}",
+            'province_code' => $provinsi,
+            'status' => 'aktif',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function layanan(): RegionalCooperativeService
+    {
+        return app(RegionalCooperativeService::class);
+    }
+
     public function test_koperasi_dan_unitnya_tercatat(): void
     {
-        $layanan = app(RegionalCooperativeService::class);
-
-        $koperasiId = $layanan->tambahKoperasi($this->koneksi, (string) Str::uuid(), 'Kopdes Sejahtera', '12');
-        $layanan->tambahUnit($this->koneksi, $koperasiId, (string) Str::uuid(), '1201010001', 'Unit Desa Maju');
+        $koperasiId = $this->layanan()->tambahKoperasi($this->koneksi, self::INDUK, 'Kopdes Sejahtera', '12');
+        $this->layanan()->tambahUnit($this->koneksi, $koperasiId, self::UNIT, self::DESA_12, 'Unit Desa Maju');
 
         $this->assertSame(1, DB::connection($this->koneksi)->table('cooperatives')->count());
         $this->assertSame(1, DB::connection($this->koneksi)->table('cooperative_units')->where('cooperative_id', $koperasiId)->count());
     }
 
+    public function test_organisasi_yang_tidak_ada_di_nasional_ditolak(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->layanan()->tambahKoperasi($this->koneksi, (string) Str::uuid(), 'Kopdes Hantu', '12');
+    }
+
+    public function test_organisasi_bertipe_unit_tidak_bisa_jadi_koperasi_induk(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->layanan()->tambahKoperasi($this->koneksi, self::UNIT, 'Kopdes Salah Tipe', '12');
+    }
+
+    public function test_provinsi_koperasi_harus_sama_dengan_organisasi(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->layanan()->tambahKoperasi($this->koneksi, self::INDUK_RIAU, 'Kopdes Riau', '12');
+    }
+
     public function test_organisasi_yang_sama_tidak_bisa_dua_kali_jadi_koperasi(): void
     {
-        $layanan = app(RegionalCooperativeService::class);
-        $organisasi = (string) Str::uuid();
-
-        $layanan->tambahKoperasi($this->koneksi, $organisasi, 'Kopdes A', '12');
+        $this->layanan()->tambahKoperasi($this->koneksi, self::INDUK, 'Kopdes A', '12');
 
         $this->expectException(InvalidArgumentException::class);
 
-        $layanan->tambahKoperasi($this->koneksi, $organisasi, 'Kopdes A Lagi', '12');
+        $this->layanan()->tambahKoperasi($this->koneksi, self::INDUK, 'Kopdes A Lagi', '12');
     }
 
     public function test_unit_tanpa_koperasi_induk_ditolak(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
-        app(RegionalCooperativeService::class)->tambahUnit(
-            $this->koneksi, (string) Str::uuid(), (string) Str::uuid(), '1201010001', 'Unit Yatim'
-        );
+        $this->layanan()->tambahUnit($this->koneksi, (string) Str::uuid(), self::UNIT, self::DESA_12, 'Unit Yatim');
+    }
+
+    public function test_unit_harus_berada_di_bawah_koperasi_yang_dipilih(): void
+    {
+        $koperasiId = $this->layanan()->tambahKoperasi($this->koneksi, self::INDUK, 'Kopdes C', '12');
+
+        $this->expectException(InvalidArgumentException::class);
+
+        // UNIT_LAIN adalah unit milik INDUK_LAIN, bukan INDUK.
+        $this->layanan()->tambahUnit($this->koneksi, $koperasiId, self::UNIT_LAIN, self::DESA_12, 'Unit Salah Induk');
+    }
+
+    public function test_desa_harus_ada_di_database_nasional(): void
+    {
+        $koperasiId = $this->layanan()->tambahKoperasi($this->koneksi, self::INDUK, 'Kopdes D', '12');
+
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->layanan()->tambahUnit($this->koneksi, $koperasiId, self::UNIT, '9999999999', 'Unit Desa Hantu');
     }
 
     public function test_organisasi_yang_sama_tidak_bisa_dua_kali_jadi_unit(): void
     {
-        $layanan = app(RegionalCooperativeService::class);
-        $koperasiId = $layanan->tambahKoperasi($this->koneksi, (string) Str::uuid(), 'Kopdes B', '12');
-        $unit = (string) Str::uuid();
-
-        $layanan->tambahUnit($this->koneksi, $koperasiId, $unit, '1201010001', 'Unit 1');
+        $koperasiId = $this->layanan()->tambahKoperasi($this->koneksi, self::INDUK, 'Kopdes B', '12');
+        $this->layanan()->tambahUnit($this->koneksi, $koperasiId, self::UNIT, self::DESA_12, 'Unit 1');
 
         $this->expectException(InvalidArgumentException::class);
 
-        $layanan->tambahUnit($this->koneksi, $koperasiId, $unit, '1201010002', 'Unit 2');
+        $this->layanan()->tambahUnit($this->koneksi, $koperasiId, self::UNIT, self::DESA_12B, 'Unit 2');
     }
 }
