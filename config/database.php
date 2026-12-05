@@ -44,6 +44,28 @@ return [
             'transaction_mode' => 'DEFERRED',
         ],
 
+        // Database nasional: akun, wilayah, organisasi, dan registri database regional.
+        'kopdes_national' => [
+            'driver' => 'mysql',
+            'host' => env('KOPDES_NATIONAL_DB_HOST', '127.0.0.1'),
+            'port' => env('KOPDES_NATIONAL_DB_PORT', '3306'),
+            'database' => env('KOPDES_NATIONAL_DB_DATABASE', 'kopdes_national'),
+            'username' => env('KOPDES_NATIONAL_DB_USERNAME', 'root'),
+            'password' => env('KOPDES_NATIONAL_DB_PASSWORD', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'strict' => true,
+        ],
+
+        // Database lokal di setiap unit (SQLite), dipakai saat offline.
+        'kopdes_local' => [
+            'driver' => 'sqlite',
+            'database' => env('KOPDES_LOCAL_DB_PATH', database_path('kopdes_local.sqlite')),
+            'prefix' => '',
+            'foreign_key_constraints' => true,
+        ],
+
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),
