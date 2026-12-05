@@ -5,7 +5,9 @@ namespace App\Console\Commands;
 use App\Services\KriptografiPaketService;
 use App\Services\KunciManajerService;
 use App\Services\TransferPaketService;
+use App\Models\User;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
@@ -66,7 +68,10 @@ class PaketEksporCommand extends Command
 
         file_put_contents((string) $this->option('keluaran'), $paket);
 
+        $tandaTerima = $this->buatTandaTerima($paket, (int) $this->option('pengirim'), (int) $this->option('penerima'), (string) $this->option('koperasi'), (string) $this->option('unit'));
+
         $this->info('Paket transfer dibuat di: '.$this->option('keluaran'));
+        $this->info('Tanda terima cetak: '.$tandaTerima);
 
         return self::SUCCESS;
     }
@@ -80,5 +85,36 @@ class PaketEksporCommand extends Command
         }
 
         return trim((string) file_get_contents($path));
+    }
+
+    /**
+     * Membuat tanda terima ekspor dalam bentuk HTML cetak di samping berkas paket. Ringkasan dihitung dari penjualan
+     * offline yang belum terkirim, yaitu himpunan yang sama dengan yang dibungkus ke dalam paket.
+     */
+    private function buatTandaTerima(string $paket, int $pengirimId, int $penerimaId, string $koperasi, string $unit): string
+    {
+        $envelope = json_decode($paket, true) ?: [];
+
+        $ringkasan = DB::connection('kopdes_local')->table('local_sales')
+            ->whereNull('synced_at')
+            ->selectRaw('COUNT(*) as jumlah, COALESCE(SUM(total), 0) as total')
+            ->first();
+
+        $html = view('paket.tanda-terima-ekspor', [
+            'id' => (string) ($envelope['id'] ?? '-'),
+            'unit' => $unit,
+            'pengirim' => User::on('kopdes_national')->find($pengirimId)?->name,
+            'penerima' => User::on('kopdes_national')->find($penerimaId)?->name,
+            'waktu' => now()->format('d-m-Y H:i'),
+            'jumlah' => (int) $ringkasan->jumlah,
+            'total' => (float) $ringkasan->total,
+            'checksum' => hash('sha256', $paket),
+            'berkas' => (string) $this->option('keluaran'),
+        ])->render();
+
+        $path = preg_replace('/\.[^.\/]+$/', '', (string) $this->option('keluaran')).'.tanda-terima.html';
+        file_put_contents($path, $html);
+
+        return $path;
     }
 }

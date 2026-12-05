@@ -144,6 +144,15 @@ class PaketCommandTest extends TestCase
 
         $this->assertFileExists($keluaran);
         $this->assertStringNotContainsString('Beras', file_get_contents($keluaran));
+
+        $tandaTerima = preg_replace('/\.[^.\/]+$/', '', $keluaran).'.tanda-terima.html';
+        $this->berkasSementara[] = $tandaTerima;
+
+        $this->assertFileExists($tandaTerima);
+        $html = file_get_contents($tandaTerima);
+        $this->assertStringContainsString('Rp 50.000', $html);
+        $this->assertStringContainsString(hash('sha256', file_get_contents($keluaran)), $html);
+        $this->assertStringContainsString('Kasir Uji', $html);
     }
 
     public function test_ekspor_ditolak_jika_kata_sandi_salah(): void
