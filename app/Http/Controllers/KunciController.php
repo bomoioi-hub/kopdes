@@ -6,7 +6,6 @@ use App\Services\AccessChecker;
 use App\Services\KunciManajerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use InvalidArgumentException;
 
@@ -27,21 +26,40 @@ class KunciController extends Controller
     {
         abort_unless($this->access->can($request->user(), 'peran.tetapkan', 'organization', $organisasi), 403);
 
-        $manajer = DB::connection('kopdes_national')->table('manager_public_keys as k')
-            ->join('users as u', 'u.id', '=', 'k.user_id')
-            ->join('user_roles as r', function ($join) use ($organisasi) {
-                $join->on('r.user_id', '=', 'k.user_id')
-                    ->where('r.scope_type', '=', 'organization')
-                    ->where('r.scope_code', '=', $organisasi);
-            })
-            ->whereNull('k.revoked_at')
-            ->orderBy('u.name')
-            ->get(['u.id', 'u.name', 'k.created_at']);
-
         return view('kunci.daftar', [
             'organisasi' => $organisasi,
-            'manajer' => $manajer,
+            'manajer' => $this->kunci->daftarKunciAktif($organisasi),
+            'bukti' => $this->kunci->daftarBukti($organisasi),
+            'masaBerlaku' => (int) config('kopdes.kunci.masa_berlaku_hari', 365),
+            'peringatan' => (int) config('kopdes.kunci.peringatan_hari', 30),
         ]);
+    }
+
+    public function simpanBukti(Request $request, string $organisasi): RedirectResponse
+    {
+        $data = $request->validate([
+            'user_id' => ['required', 'integer'],
+            'jenis' => ['required', 'in:terbit,kembali'],
+            'nomor_berita' => ['required', 'string', 'max:100'],
+            'tanggal' => ['required', 'date_format:Y-m-d'],
+            'catatan' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        try {
+            $this->kunci->catatPenyerahan(
+                $request->user(),
+                (int) $data['user_id'],
+                $organisasi,
+                $data['jenis'],
+                $data['nomor_berita'],
+                $data['tanggal'],
+                $data['catatan'] ?? null
+            );
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['bukti' => $e->getMessage()])->withInput();
+        }
+
+        return redirect()->route('kunci.daftar', $organisasi)->with('sukses', 'Bukti penyerahan kunci berhasil dicatat.');
     }
 
     public function cabut(Request $request, string $organisasi): RedirectResponse

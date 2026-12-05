@@ -86,3 +86,7 @@ Setiap penjualan menyimpan waktu transaksi aslinya di kolom waktu_transaksi. Pen
 ## 2026-12-05 (tanda terima paket)
 
 Setiap paket impor mencatat akun kasir pengirimnya, dan kantor pusat bisa mencetak tanda terima dari web. Tanda terima memuat nomor paket, checksum, pengirim, waktu diterima, serta rincian setiap penjualan dengan kunci idempotensi, waktu transaksi asli, total, bayar, kembalian, dan status penerapan. Layar ini hanya membaca data, dan hanya bisa dibuka oleh akun yang memiliki izin unit.lihat pada organisasi unit tersebut.
+
+## 2026-12-05 (jadwal rotasi dan bukti penyerahan kunci)
+
+Setiap kunci manajer berlaku 365 hari, dengan peringatan 30 hari sebelum jatuh tempo. Nilai ini ada di konfigurasi dan bisa diubah. Kunci yang jatuh tempo hanya ditandai, tidak dicabut otomatis, karena penggantian harus lewat serah terima fisik. Perintah kopdes:kunci-jatuh-tempo menampilkan kunci yang perlu perhatian dan tidak mengubah apa pun. Setiap penyerahan (terbit) dan pengembalian (kembali) perangkat dicatat dengan nomor berita acara di bukti_penyerahan_kunci. Penyerahan hanya bisa dicatat untuk akun yang sudah memiliki kunci aktif. Penerbitan ulang setelah pencabutan kini mengembalikan kunci ke status aktif.

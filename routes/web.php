@@ -35,6 +35,8 @@ Route::middleware('auth')->group(function () {
         ->whereUuid('organisasi')->name('kunci.daftar');
     Route::post('/kunci/{organisasi}/cabut', [KunciController::class, 'cabut'])
         ->whereUuid('organisasi')->name('kunci.cabut');
+    Route::post('/kunci/{organisasi}/bukti', [KunciController::class, 'simpanBukti'])
+        ->whereUuid('organisasi')->name('kunci.bukti');
 
     Route::get('/laporan/nasional', [LaporanController::class, 'nasional'])->name('laporan.nasional');
     Route::get('/laporan/regional', [LaporanController::class, 'regionalDaftar'])->name('laporan.regional');
