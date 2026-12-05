@@ -27,6 +27,17 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
+        // Kata sandi benar, tetapi akun nonaktif atau diblokir tidak boleh masuk.
+        if (Auth::user()->status !== 'aktif') {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withErrors(['email' => 'Akun ini tidak aktif. Hubungi admin koperasi atau admin nasional.'])
+                ->onlyInput('email');
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard'));
