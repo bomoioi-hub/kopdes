@@ -42,6 +42,10 @@ class MenuService
             $menu[] = ['label' => 'Laporan Keuangan', 'url' => route('laporan.keuangan')];
         }
 
+        if ($this->cakupanDenganIzin($pengguna, 'organization', 'penjualan.buat') !== []) {
+            $menu[] = ['label' => 'Kasir Unit', 'url' => route('lokal.kasir')];
+        }
+
         return $menu;
     }
 

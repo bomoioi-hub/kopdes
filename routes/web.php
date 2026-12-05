@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\KasirLokalController;
 use App\Http\Controllers\LaporanController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,10 @@ Route::get('/dashboard', function () {
 })->middleware('auth')->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/lokal/kasir', [KasirLokalController::class, 'index'])->name('lokal.kasir');
+    Route::post('/lokal/kasir/jual', [KasirLokalController::class, 'jual'])->name('lokal.kasir.jual');
+    Route::post('/lokal/kasir/segarkan', [KasirLokalController::class, 'segarkan'])->name('lokal.kasir.segarkan');
+
     Route::get('/laporan/nasional', [LaporanController::class, 'nasional'])->name('laporan.nasional');
     Route::get('/laporan/regional', [LaporanController::class, 'regionalDaftar'])->name('laporan.regional');
     Route::get('/laporan/regional/{provinsi}', [LaporanController::class, 'regional'])

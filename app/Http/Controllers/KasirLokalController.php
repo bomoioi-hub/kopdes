@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\AccessChecker;
+use App\Services\LocalPosService;
+use App\Services\LocalSnapshotService;
+use App\Services\RegionalDatabaseManager;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use InvalidArgumentException;
+use Throwable;
+
+/**
+ * Layar kasir di komputer unit. Berjalan di database lokal, sehingga tetap bisa dipakai saat offline.
+ *
+ * Kasir hanya bisa memakai layar ini jika akunnya memiliki izin penjualan.buat pada organisasi unit.
+ * Penyegaran data memerlukan koneksi ke database regional dan hanya dilakukan saat online.
+ */
+class KasirLokalController extends Controller
+{
+    public function __construct(
+        private LocalPosService $pos,
+        private LocalSnapshotService $snapshot,
+        private RegionalDatabaseManager $regional,
+        private AccessChecker $access,
+    ) {
+    }
+
+    public function index(Request $request): View
+    {
+        $organisasi = $this->organisasiUnit($request);
+
+        $produk = DB::connection('kopdes_local')->table('local_products')
+            ->orderBy('name')
+            ->get()
+            ->map(fn ($p) => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'unit_price' => (float) $p->unit_price,
+                'sisa' => $this->pos->sisaJatah($p->id),
+            ]);
+
+        return view('lokal.kasir', [
+            'produk' => $produk,
+            'kunci' => (string) Str::uuid(),
+            'organisasi' => $organisasi,
+        ]);
+    }
+
+    public function jual(Request $request): RedirectResponse
+    {
+        $this->organisasiUnit($request);
+
+        $data = $request->validate([
+            'jumlah' => ['array'],
+            'jumlah.*' => ['nullable', 'numeric', 'min:0'],
+            'tunai' => ['required', 'numeric', 'min:0'],
+            'kunci' => ['required', 'string', 'max:64'],
+        ]);
+
+        $barang = [];
+
+        foreach ($data['jumlah'] ?? [] as $productId => $jumlah) {
+            if ((float) $jumlah > 0) {
+                $barang[] = ['product_id' => (string) $productId, 'quantity' => (float) $jumlah];
+            }
+        }
+
+        try {
+            $id = $this->pos->jual($request->user()->id, $data['kunci'], $barang, (float) $data['tunai']);
+        } catch (InvalidArgumentException $e) {
+            return back()->withInput()->withErrors(['jual' => $e->getMessage()]);
+        }
+
+        return redirect()->route('lokal.kasir')->with('sukses', "Penjualan tercatat dengan nomor {$id}.");
+    }
+
+    public function segarkan(Request $request): RedirectResponse
+    {
+        $organisasi = $this->organisasiUnit($request);
+
+        $provinsi = DB::connection('kopdes_national')->table('organizations')->where('id', $organisasi)->value('province_code');
+
+        try {
+            $koneksi = $this->regional->connectionFor($provinsi);
+        } catch (Throwable $e) {
+            Log::warning('Penyegaran kasir lokal: database regional tidak dapat dihubungi.', ['error' => $e->getMessage()]);
+
+            return back()->withErrors(['segarkan' => 'Database regional tidak dapat dihubungi. Data lokal belum diperbarui.']);
+        }
+
+        $unit = DB::connection($koneksi)->table('cooperative_units')->where('organization_id', $organisasi)->first(['id', 'cooperative_id']);
+
+        if ($unit === null) {
+            return back()->withErrors(['segarkan' => 'Unit ini belum terdaftar di database regional.']);
+        }
+
+        $hasil = $this->snapshot->segarkan($koneksi, $unit->cooperative_id, $unit->id);
+
+        return redirect()->route('lokal.kasir')
+            ->with('sukses', "Data diperbarui: {$hasil['produk']} produk dan {$hasil['jatah']} jatah.");
+    }
+
+    /**
+     * Organisasi unit tempat akun ini berwenang menjual. Menghentikan permintaan jika tidak ada.
+     */
+    private function organisasiUnit(Request $request): string
+    {
+        $pengguna = $request->user();
+
+        $organisasi = DB::connection('kopdes_national')->table('user_roles as ur')
+            ->join('role_permissions as rp', 'rp.role_id', '=', 'ur.role_id')
+            ->join('permissions as p', 'p.id', '=', 'rp.permission_id')
+            ->where('ur.user_id', $pengguna->id)
+            ->where('ur.scope_type', 'organization')
+            ->where('p.name', 'penjualan.buat')
+            ->orderBy('ur.scope_code')
+            ->value('ur.scope_code');
+
+        if ($organisasi === null || ! $this->access->can($pengguna, 'penjualan.buat', 'organization', $organisasi)) {
+            abort(403, 'Akun ini tidak memiliki izin melakukan penjualan di unit.');
+        }
+
+        return $organisasi;
+    }
+}
