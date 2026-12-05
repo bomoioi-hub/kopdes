@@ -18,6 +18,11 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * Akun pengguna disimpan di database nasional, sumber kebenaran untuk login dan peran.
+     */
+    protected $connection = 'kopdes_national';
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
