@@ -22,6 +22,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/lokal/kasir', [KasirLokalController::class, 'index'])->name('lokal.kasir');
     Route::post('/lokal/kasir/jual', [KasirLokalController::class, 'jual'])->name('lokal.kasir.jual');
     Route::post('/lokal/kasir/segarkan', [KasirLokalController::class, 'segarkan'])->name('lokal.kasir.segarkan');
+    Route::post('/lokal/kasir/sinkron', [KasirLokalController::class, 'sinkron'])->name('lokal.kasir.sinkron');
 
     Route::get('/laporan/nasional', [LaporanController::class, 'nasional'])->name('laporan.nasional');
     Route::get('/laporan/regional', [LaporanController::class, 'regionalDaftar'])->name('laporan.regional');

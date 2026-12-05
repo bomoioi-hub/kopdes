@@ -18,11 +18,24 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('lokal.kasir.segarkan') }}" class="mb-4">
-        @csrf
-        <button type="submit" class="btn btn-outline-secondary btn-sm">Perbarui data dari pusat</button>
-        <small class="text-muted ms-2">Hanya bisa dilakukan saat terhubung ke database regional.</small>
-    </form>
+    <div class="card card-body mb-4">
+        <p class="mb-2">Penjualan yang belum terkirim ke pusat: <strong>{{ $tertunda }}</strong>.
+            @if ($galat)
+                <span class="text-danger">Penjualan terakhir yang ditahan: {{ $galat }}</span>
+            @endif
+        </p>
+        <div class="d-flex gap-2 flex-wrap">
+            <form method="POST" action="{{ route('lokal.kasir.segarkan') }}">
+                @csrf
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Perbarui data dari pusat</button>
+            </form>
+            <form method="POST" action="{{ route('lokal.kasir.sinkron') }}">
+                @csrf
+                <button type="submit" class="btn btn-outline-primary btn-sm" {{ $tertunda === 0 ? 'disabled' : '' }}>Kirim penjualan tertunda</button>
+            </form>
+        </div>
+        <small class="text-muted mt-2">Kedua tombol hanya bisa berhasil saat terhubung ke database regional.</small>
+    </div>
 
     @if ($produk->isEmpty())
         <div class="alert alert-warning">Belum ada produk di komputer ini. Lakukan pembaruan data dari pusat saat terhubung.</div>
