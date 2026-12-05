@@ -132,11 +132,12 @@ class TransferPaketService
             throw new InvalidArgumentException('Paket memuat kunci penjualan ganda.');
         }
 
-        $db->transaction(function () use ($db, $isi, $penjualan, $cooperativeId, $unitId) {
+        $db->transaction(function () use ($db, $isi, $penjualan, $cooperativeId, $unitId, $pengirimId) {
             $db->table('import_packages')->insert([
                 'id' => $isi['id'],
                 'cooperative_id' => $cooperativeId,
                 'cooperative_unit_id' => $unitId,
+                'pengirim_user_id' => $pengirimId,
                 'checksum' => hash('sha256', (string) json_encode($isi)),
                 'jumlah_penjualan' => count($penjualan),
                 'status' => 'tertahan',
