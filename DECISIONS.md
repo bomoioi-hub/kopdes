@@ -39,3 +39,7 @@ Repositori memakai branch main dan develop. Pekerjaan baru dikerjakan di branch 
 ## 2026-12-05: Autentikasi dua faktor dan catatan audit ditunda ke versi 2
 
 Autentikasi dua faktor untuk peran yang bisa melihat laporan keuangan dan menutup buku, serta catatan audit untuk tindakan sensitif seperti perubahan peran dan penutupan buku, ditunda ke versi 2. Versi 1 memakai kata sandi dengan pembatasan percobaan login. Panduan penggunaan untuk setiap admin ada di PANDUAN_PENGGUNA.md dan menjelaskan batasan ini kepada pengguna.
+
+## 2026-12-05 (pemegang kunci paket transfer)
+
+Setiap manajer kopdes memegang pasangan kunci sendiri. Kunci privat tetap berada di perangkat manajer, sedangkan kunci publik didaftarkan ke tabel manager_public_keys di database nasional. Paket transfer dienkripsi dengan sealed box untuk kunci publik penerima, lalu ciphertext dan id paket ditandatangani dengan Ed25519 oleh pengirim. Impor memverifikasi tanda tangan lebih dulu sebelum membuka isi, dan pengirim harus tetap memiliki izin penjualan di unit tersebut. Kebijakan ini belum mencakup pencabutan kunci, rotasi kunci, dan penyimpanan kunci privat di perangkat. Ketiganya perlu diputuskan sebelum paket dipakai di lapangan.
