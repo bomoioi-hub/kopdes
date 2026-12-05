@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KasirLokalController;
+use App\Http\Controllers\ImporPaketController;
 use App\Http\Controllers\KunciController;
 use App\Http\Controllers\LaporanController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/lokal/kasir/jual', [KasirLokalController::class, 'jual'])->name('lokal.kasir.jual');
     Route::post('/lokal/kasir/segarkan', [KasirLokalController::class, 'segarkan'])->name('lokal.kasir.segarkan');
     Route::post('/lokal/kasir/sinkron', [KasirLokalController::class, 'sinkron'])->name('lokal.kasir.sinkron');
+
+    Route::get('/impor/{organisasi}', [ImporPaketController::class, 'index'])
+        ->whereUuid('organisasi')->name('impor.daftar');
+    Route::get('/impor/{organisasi}/{paket}', [ImporPaketController::class, 'tandaTerima'])
+        ->whereUuid(['organisasi', 'paket'])->name('impor.tanda-terima');
 
     Route::get('/kunci/{organisasi}', [KunciController::class, 'index'])
         ->whereUuid('organisasi')->name('kunci.daftar');

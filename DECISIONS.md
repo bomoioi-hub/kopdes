@@ -82,3 +82,7 @@ Aplikasi terhubung memakai token API yang disimpan dalam bentuk hash SHA-256 di 
 ## 2026-12-05 (waktu transaksi dan ringkasan penjualan)
 
 Setiap penjualan menyimpan waktu transaksi aslinya di kolom waktu_transaksi. Penjualan offline bisa masuk ke pusat berhari-hari setelah terjadi, sehingga created_at, yaitu waktu masuk ke database, tidak dipakai untuk menentukan periode. Ringkasan penjualan per periode membaca COALESCE(waktu_transaksi, created_at) sehingga data lama tetap terbaca. Pengembalian dana dihitung menurut tanggal pengembalian dicatat, sehingga pembatalan di periode lain tidak mengubah periode yang sedang dilihat. Ringkasan dibatasi satu tahun dan hanya tersedia per unit.
+
+## 2026-12-05 (tanda terima paket)
+
+Setiap paket impor mencatat akun kasir pengirimnya, dan kantor pusat bisa mencetak tanda terima dari web. Tanda terima memuat nomor paket, checksum, pengirim, waktu diterima, serta rincian setiap penjualan dengan kunci idempotensi, waktu transaksi asli, total, bayar, kembalian, dan status penerapan. Layar ini hanya membaca data, dan hanya bisa dibuka oleh akun yang memiliki izin unit.lihat pada organisasi unit tersebut.
