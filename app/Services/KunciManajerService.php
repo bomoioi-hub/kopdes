@@ -64,6 +64,10 @@ class KunciManajerService
      */
     public function gantiManajer(User $pemberi, string $organisasi, int $manajerLamaId, int $penggantiId): array
     {
+        if (! $this->access->can($pemberi, 'peran.tetapkan', 'organization', $organisasi)) {
+            throw new AuthorizationException('Akun ini tidak berwenang melakukan penggantian manajer untuk organisasi tersebut.');
+        }
+
         if ($manajerLamaId === $penggantiId) {
             throw new InvalidArgumentException('Pengganti tidak boleh sama dengan manajer lama.');
         }
@@ -76,24 +80,38 @@ class KunciManajerService
             throw new InvalidArgumentException('Pengganti sudah memiliki kunci aktif.');
         }
 
-        return DB::connection(self::NATIONAL_CONNECTION)->transaction(function () use ($pemberi, $organisasi, $manajerLamaId, $penggantiId) {
-            $this->cabut($pemberi, $manajerLamaId, $organisasi);
-            $dikembalikan = now();
+        if (! $this->punyaPeranDiOrganisasi($penggantiId, $organisasi)) {
+            throw new InvalidArgumentException('Akun pengganti belum memiliki peran di organisasi tersebut.');
+        }
 
-            $kunci = $this->terbitkan($pemberi, $penggantiId, $organisasi);
+        // Langkah 1: kunci lama dinonaktifkan dan perubahannya langsung tersimpan. Jika penerbitan kunci baru
+        // gagal, kunci lama tetap nonaktif dan pusat bisa menerbitkan ulang untuk pengganti.
+        $this->cabut($pemberi, $manajerLamaId, $organisasi);
+        $dikembalikan = now();
 
-            DB::connection(self::NATIONAL_CONNECTION)->table('manajer_serah_terima')->insert([
-                'organization_id' => $organisasi,
-                'user_lama_id' => $manajerLamaId,
-                'user_pengganti_id' => $penggantiId,
-                'kunci_dikembalikan_at' => $dikembalikan,
-                'kunci_diterbitkan_at' => now(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+        // Langkah 2: baru kunci baru diterbitkan untuk pengganti.
+        $kunci = $this->terbitkan($pemberi, $penggantiId, $organisasi);
 
-            return $kunci;
-        });
+        DB::connection(self::NATIONAL_CONNECTION)->table('manajer_serah_terima')->insert([
+            'organization_id' => $organisasi,
+            'user_lama_id' => $manajerLamaId,
+            'user_pengganti_id' => $penggantiId,
+            'kunci_dikembalikan_at' => $dikembalikan,
+            'kunci_diterbitkan_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $kunci;
+    }
+
+    private function punyaPeranDiOrganisasi(int $userId, string $organisasi): bool
+    {
+        return DB::connection(self::NATIONAL_CONNECTION)->table('user_roles')
+            ->where('user_id', $userId)
+            ->where('scope_type', 'organization')
+            ->where('scope_code', $organisasi)
+            ->exists();
     }
 
     public function daftarkan(int $userId, string $signPublic, string $boxPublic): void
