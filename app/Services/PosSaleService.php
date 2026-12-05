@@ -141,7 +141,10 @@ class PosSaleService
                     'updated_at' => now(),
                 ]);
 
-                $this->stok->catat($connection, $cooperativeId, $warehouseId, $item['product_id'], -$item['quantity'], 'keluar', "POS:{$id}");
+                // Barang diambil dari batch yang paling cepat kedaluwarsa lebih dulu (FEFO).
+                foreach ($this->stok->alokasiFefo($connection, $cooperativeId, $warehouseId, $item['product_id'], $item['quantity']) as $bagian) {
+                    $this->stok->catat($connection, $cooperativeId, $warehouseId, $item['product_id'], -$bagian['quantity'], 'keluar', "POS:{$id}", $bagian['batch_id']);
+                }
             }
 
             foreach ($pembayaran as $p) {

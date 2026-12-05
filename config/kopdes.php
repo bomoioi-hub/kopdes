@@ -45,7 +45,7 @@ return [
         'admin_unit' => [
             'label' => 'Admin Unit Desa/Kelurahan',
             'scope' => 'organization',
-            'permissions' => ['penjualan.buat', 'penjualan.retur', 'stok.ajukan_kenaikan_jatah'],
+            'permissions' => ['penjualan.buat', 'penjualan.retur', 'stok.ajukan_kenaikan_jatah', 'stok.opname'],
             'can_assign' => [],
         ],
 
