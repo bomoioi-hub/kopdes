@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use App\Services\ApiTokenService;
+use App\Services\PosSaleService;
 use App\Services\KunciManajerService;
 use App\Services\ProductCatalogService;
 use App\Services\RegionalCooperativeService;
@@ -53,6 +55,7 @@ class ApiBacaTest extends TestCase
         $katalog = app(ProductCatalogService::class);
         $this->produk = $katalog->tambahProduk($this->koneksi, $this->koperasi, 'BRG-001', 'Beras', null, 'kg');
         $this->gudang = $katalog->tambahGudang($this->koneksi, $this->koperasi, 'Gudang Unit', $this->unit);
+        $katalog->tetapkanHarga($this->koneksi, $this->koperasi, $this->produk, 10000, '2026-01-01');
 
         DB::connection($this->koneksi)->table('stock_allocations')->insert([
             'cooperative_id' => $this->koperasi,
@@ -152,5 +155,94 @@ class ApiBacaTest extends TestCase
 
         $this->assertNotSame($this->token, $tersimpan);
         $this->assertSame(hash('sha256', $this->token), $tersimpan);
+    }
+
+    private ?User $kasirUji = null;
+
+    private function kasirUji(): User
+    {
+        if ($this->kasirUji === null) {
+            $kasirId = $this->akunUji('Kasir Uji');
+            $this->beriPeranUji($kasirId, 'admin_unit', 'organization', self::UJI_UNIT);
+            $this->kasirUji = User::on('kopdes_national')->find($kasirId);
+        }
+
+        return $this->kasirUji;
+    }
+
+    private function jualUntukUji(int $jumlah, ?string $waktu, string $kunci): string
+    {
+        return app(PosSaleService::class)->buatTransaksi(
+            $this->koneksi,
+            $this->koperasi,
+            $this->unit,
+            $this->gudang,
+            $this->kasirUji(),
+            $kunci,
+            [['product_id' => $this->produk, 'quantity' => $jumlah]],
+            [['method' => 'tunai', 'amount' => 10000 * $jumlah]],
+            0.0,
+            0.0,
+            $waktu
+        );
+    }
+
+    public function test_ringkasan_penjualan_hanya_menghitung_periode_yang_diminta(): void
+    {
+        $this->jualUntukUji(2, '2026-12-03 10:00:00', 'UJI-A');
+        $this->jualUntukUji(1, '2026-11-20 10:00:00', 'UJI-B');
+        $this->jualUntukUji(3, null, 'UJI-C');
+
+        $this->getJson('/api/v1/organisasi/'.self::UJI_UNIT.'/penjualan?dari=2026-12-01&sampai=2026-12-05', $this->dengan($this->token))
+            ->assertOk()
+            ->assertJsonPath('data.jumlah_transaksi', 2)
+            ->assertJsonPath('data.total_penjualan', 50000)
+            ->assertJsonPath('data.penjualan_bersih', 50000)
+            ->assertJsonCount(2, 'data.per_hari');
+    }
+
+    public function test_pengembalian_mengurangi_penjualan_bersih_pada_periode_pencatatannya(): void
+    {
+        $idPenjualan = $this->jualUntukUji(2, '2026-12-03 10:00:00', 'UJI-A');
+
+        DB::connection($this->koneksi)->table('sale_returns')->insert([
+            'id' => '99999999-9999-4999-8999-999999999999',
+            'cooperative_id' => $this->koperasi,
+            'sale_id' => $idPenjualan,
+            'type' => 'retur',
+            'reason' => 'Barang rusak',
+            'processed_by' => $this->kasirUji()->id,
+            'total_refund' => 5000,
+            'created_at' => '2026-12-04 11:00:00',
+            'updated_at' => '2026-12-04 11:00:00',
+        ]);
+
+        $this->getJson('/api/v1/organisasi/'.self::UJI_UNIT.'/penjualan?dari=2026-12-01&sampai=2026-12-05', $this->dengan($this->token))
+            ->assertOk()
+            ->assertJsonPath('data.total_penjualan', 20000)
+            ->assertJsonPath('data.total_pengembalian', 5000)
+            ->assertJsonPath('data.penjualan_bersih', 15000);
+
+        $this->getJson('/api/v1/organisasi/'.self::UJI_UNIT.'/penjualan?dari=2026-12-05&sampai=2026-12-05', $this->dengan($this->token))
+            ->assertOk()
+            ->assertJsonPath('data.total_pengembalian', 0);
+    }
+
+    public function test_tanggal_sampai_sebelum_dari_ditolak(): void
+    {
+        $this->getJson('/api/v1/organisasi/'.self::UJI_UNIT.'/penjualan?dari=2026-12-05&sampai=2026-12-01', $this->dengan($this->token))
+            ->assertStatus(422);
+    }
+
+    public function test_ringkasan_penjualan_di_luar_cakupan_ditolak(): void
+    {
+        $this->getJson('/api/v1/organisasi/'.self::UJI_UNIT_LAIN.'/penjualan?dari=2026-12-01&sampai=2026-12-05', $this->dengan($this->token))
+            ->assertForbidden();
+    }
+
+    public function test_ringkasan_penjualan_untuk_induk_ditolak(): void
+    {
+        $this->getJson('/api/v1/organisasi/'.self::UJI_INDUK.'/penjualan?dari=2026-12-01&sampai=2026-12-05', $this->dengan($this->token))
+            ->assertStatus(422);
     }
 }

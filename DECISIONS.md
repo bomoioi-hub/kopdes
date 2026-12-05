@@ -78,3 +78,7 @@ Ekspor dan impor paket dijalankan lewat perintah terminal kopdes:paket-ekspor da
 ## 2026-12-05 (API baca tahap 1)
 
 Aplikasi terhubung memakai token API yang disimpan dalam bentuk hash SHA-256 di tabel api_tokens, dengan masa berlaku 30 hari. Token diterbitkan dan dicabut lewat perintah kopdes:token-api di server oleh admin nasional, sehingga token asli tidak pernah tampil di peramban. Setiap permintaan tetap diperiksa lewat AccessChecker, dan tahap ini hanya membuka dua endpoint baca: daftar organisasi yang boleh dilihat, dan saldo stok per unit. Stok per organisasi induk ditolak dengan 422, karena stok selalu dibaca per unit. Autentikasi memakai akun KOPDES, bukan sistem masuk tunggal kementerian.
+
+## 2026-12-05 (waktu transaksi dan ringkasan penjualan)
+
+Setiap penjualan menyimpan waktu transaksi aslinya di kolom waktu_transaksi. Penjualan offline bisa masuk ke pusat berhari-hari setelah terjadi, sehingga created_at, yaitu waktu masuk ke database, tidak dipakai untuk menentukan periode. Ringkasan penjualan per periode membaca COALESCE(waktu_transaksi, created_at) sehingga data lama tetap terbaca. Pengembalian dana dihitung menurut tanggal pengembalian dicatat, sehingga pembatalan di periode lain tidak mengubah periode yang sedang dilihat. Ringkasan dibatasi satu tahun dan hanya tersedia per unit.
