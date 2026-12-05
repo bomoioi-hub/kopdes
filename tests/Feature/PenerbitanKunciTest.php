@@ -171,6 +171,23 @@ class PenerbitanKunciTest extends TestCase
         app(KunciManajerService::class)->gantiManajer($this->induk, self::UJI_UNIT, $this->kasirId, $penggantiId);
     }
 
+    public function test_kunci_lama_tetap_aktif_jika_pengganti_belum_punya_peran(): void
+    {
+        $service = app(KunciManajerService::class);
+        $service->terbitkan($this->induk, $this->kasirId, self::UJI_UNIT);
+
+        $penggantiId = $this->akunUji('Pengganti Tanpa Peran');
+
+        try {
+            $service->gantiManajer($this->induk, self::UJI_UNIT, $this->kasirId, $penggantiId);
+            $this->fail('Penggantian seharusnya gagal.');
+        } catch (InvalidArgumentException) {
+        }
+
+        $this->assertNotNull($service->ambil($this->kasirId));
+        $this->assertSame(0, DB::connection('kopdes_national')->table('manajer_serah_terima')->count());
+    }
+
     public function test_pengganti_yang_sudah_punya_kunci_ditolak(): void
     {
         $service = app(KunciManajerService::class);
