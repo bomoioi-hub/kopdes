@@ -4,6 +4,18 @@ Panduan ini menjelaskan apa yang boleh dan tidak boleh dilakukan oleh setiap jen
 
 Sebelum membaca bagian peran masing-masing, perlu dipahami satu hal. Sebagian besar fitur di KOPDES POS saat ini sudah dibangun sebagai layanan di belakang layar, tetapi antarmuka untuk sebagian besar fitur itu belum ada. Halaman dashboard yang ada sekarang baru menampilkan sambutan setelah login. Karena itu, bagian berikut menjelaskan apa yang dirancang untuk dilakukan setiap peran. Cara mengakses fitur tersebut lewat layar akan ditambahkan pada tahap berikutnya.
 
+## Tampilan layar yang sudah ada
+
+Pada versi ini baru dua layar yang sudah bisa dibuka: halaman masuk dan halaman selamat datang setelah masuk. Keduanya ditampilkan di bawah ini. Tangkapan layar ini dibuat dari database uji dengan akun contoh, bukan data koperasi sungguhan. Tampilannya tampak polos di lingkungan pembuatan karena gaya Bootstrap diambil dari internet. Di komputer yang terhubung internet, halaman yang sama akan tampil dengan gaya lengkap.
+
+![Halaman masuk KOPDES POS](docs/gambar/01-halaman-masuk.png)
+
+Halaman masuk berisi dua kolom, yaitu email dan kata sandi, serta tombol Masuk. Setelah berhasil masuk, admin langsung dibawa ke halaman selamat datang yang menampilkan nama akunnya. Halaman itu sengaja dibiarkan kosong karena menu sesuai peran belum dibuat pada versi ini.
+
+![Halaman selamat datang setelah masuk](docs/gambar/02-dashboard-setelah-masuk.png)
+
+Tombol Keluar di pojok atas mengakhiri sesi. Menu untuk setiap peran akan ditambahkan pada tahap berikutnya, dan panduan ini akan diperbarui dengan tangkapan layar baru ketika menu itu sudah tersedia.
+
 ## Masuk ke sistem
 
 Setiap admin masuk dengan alamat email dan kata sandi yang diberikan oleh atasannya atau oleh admin nasional. Akun yang statusnya nonaktif atau diblokir tidak bisa masuk, walaupun kata sandinya benar. Jika salah memasukkan kata sandi lebih dari lima kali dalam satu menit, sistem akan menolak percobaan berikutnya sementara waktu. Tunggu satu menit, lalu coba lagi. Jika akun terkunci terus-menerus, hubungi atasan untuk memeriksa status akun.
