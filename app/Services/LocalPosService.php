@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+
+/**
+ * Penjualan tunai saat offline di komputer unit.
+ *
+ * Aturan:
+ * - Jumlah yang boleh dijual per produk dibatasi sisa jatah unit (jatah dikurangi penjualan sejak sinkronisasi terakhir).
+ * - Pengurangan jatah dilakukan dengan satu pembaruan bersyarat, sehingga dua penjualan bersamaan
+ *   tidak bisa sama-sama lolos melewati sisa jatah.
+ * - HPP diambil dari salinan lokal, bukan dari database regional.
+ * - Versi lokal ini hanya menerima pembayaran tunai. Diskon dan pajak belum didukung.
+ * - Kunci idempotensi yang sama mengembalikan penjualan yang sudah tercatat, tanpa mencatat ulang.
+ */
+class LocalPosService
+{
+    private const LOCAL_CONNECTION = 'kopdes_local';
+
+    public function sisaJatah(string $productId): float
+    {
+        $alokasi = DB::connection(self::LOCAL_CONNECTION)->table('local_allocations')->where('product_id', $productId)->first();
+
+        if ($alokasi === null) {
+            return 0.0;
+        }
+
+        return round((float) $alokasi->allocated_quantity - (float) $alokasi->sold_since_sync, 3);
+    }
+
+    /**
+     * @param  array<int, array{product_id: string, quantity: float|int}>  $barang
+     */
+    public function jual(int $kasirId, string $kunciIdempotensi, array $barang, float $tunai): string
+    {
+        $db = DB::connection(self::LOCAL_CONNECTION);
+
+        return $db->transaction(function () use ($db, $kasirId, $kunciIdempotensi, $barang, $tunai) {
+            $ada = $db->table('local_sales')->where('idempotency_key', $kunciIdempotensi)->value('id');
+
+            if ($ada !== null) {
+                return $ada;
+            }
+
+            $perProduk = [];
+
+            foreach ($barang as $item) {
+                $jumlah = (float) ($item['quantity'] ?? 0);
+
+                if ($jumlah <= 0) {
+                    throw new InvalidArgumentException('Jumlah barang harus lebih dari nol.');
+                }
+
+                $id = (string) ($item['product_id'] ?? '');
+                $perProduk[$id] = ($perProduk[$id] ?? 0) + $jumlah;
+            }
+
+            if ($perProduk === []) {
+                throw new InvalidArgumentException('Penjualan harus memiliki minimal satu barang.');
+            }
+
+            $baris = [];
+            $subtotal = 0.0;
+
+            foreach ($perProduk as $productId => $jumlah) {
+                $produk = $db->table('local_products')->where('id', $productId)->first();
+
+                if ($produk === null) {
+                    throw new InvalidArgumentException('Produk tidak tersedia di database lokal. Lakukan penyegaran data terlebih dahulu.');
+                }
+
+                $totalBaris = round($jumlah * (float) $produk->unit_price, 2);
+                $subtotal += $totalBaris;
+
+                $baris[] = [
+                    'product_id' => $productId,
+                    'quantity' => $jumlah,
+                    'unit_price' => (float) $produk->unit_price,
+                    'unit_cost' => (float) $produk->unit_cost,
+                    'line_total' => $totalBaris,
+                ];
+            }
+
+            $subtotal = round($subtotal, 2);
+
+            if ($tunai + 0.005 < $subtotal) {
+                throw new InvalidArgumentException('Uang tunai kurang dari total penjualan.');
+            }
+
+            // Pengurangan jatah bersyarat: hanya berhasil jika sisa masih mencukupi saat ini.
+            foreach ($baris as $b) {
+                $berhasil = $db->table('local_allocations')
+                    ->where('product_id', $b['product_id'])
+                    // CAST diperlukan: SQLite membandingkan angka bind sebagai teks jika tidak dipaksa menjadi REAL.
+                    ->whereRaw('allocated_quantity - sold_since_sync >= CAST(? AS REAL)', [$b['quantity']])
+                    ->increment('sold_since_sync', $b['quantity']);
+
+                if ($berhasil !== 1) {
+                    $produk = $db->table('local_products')->where('id', $b['product_id'])->value('name');
+
+                    throw new InvalidArgumentException("Sisa jatah untuk {$produk} tidak mencukupi. Penjualan dibatalkan.");
+                }
+            }
+
+            $id = (string) Str::uuid();
+            $now = now();
+
+            $db->table('local_sales')->insert([
+                'id' => $id,
+                'idempotency_key' => $kunciIdempotensi,
+                'cashier_user_id' => $kasirId,
+                'subtotal' => $subtotal,
+                'total' => $subtotal,
+                'paid' => round($tunai, 2),
+                'change_amount' => round($tunai - $subtotal, 2),
+                'synced_at' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            foreach ($baris as $b) {
+                $db->table('local_sale_items')->insert(['sale_id' => $id] + $b);
+            }
+
+            return $id;
+        });
+    }
+}
