@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Database\Seeders\AccessSeeder;
 use Tests\TestCase;
+use Tests\Support\MenyiapkanDatabaseNasional;
 
 /**
  * Menguji aturan berjenjang: siapa boleh membentuk peran apa, dan di cakupan mana.
@@ -18,25 +19,14 @@ class PembentukanPeranTest extends TestCase
 {
     private const NATIONAL = 'kopdes_national';
 
+    use MenyiapkanDatabaseNasional;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        config(['database.connections.kopdes_national' => [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'prefix' => '',
-            'foreign_key_constraints' => true,
-        ]]);
-
-        DB::purge(self::NATIONAL);
-
-        $this->artisan('migrate', [
-            '--database' => self::NATIONAL,
-            '--path' => 'database/migrations/national',
-        ])->assertSuccessful();
-
-        (new AccessSeeder)->run();
+        $this->siapkanDatabaseNasional();
+        (new \Database\Seeders\AccessSeeder)->run();
     }
 
     private function buatPengguna(string $email): User

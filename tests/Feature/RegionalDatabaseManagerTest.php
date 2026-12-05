@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use RuntimeException;
 use Tests\TestCase;
+use Tests\Support\MenyiapkanDatabaseNasional;
 
 /**
  * Menguji pengelola database regional. Registri dan koneksi nasional memakai SQLite dalam memori.
@@ -16,23 +17,13 @@ class RegionalDatabaseManagerTest extends TestCase
 {
     private const NATIONAL = 'kopdes_national';
 
+    use MenyiapkanDatabaseNasional;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        config(['database.connections.kopdes_national' => [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'prefix' => '',
-            'foreign_key_constraints' => true,
-        ]]);
-
-        DB::purge(self::NATIONAL);
-
-        $this->artisan('migrate', [
-            '--database' => self::NATIONAL,
-            '--path' => 'database/migrations/national',
-        ])->assertSuccessful();
+        $this->siapkanDatabaseNasional();
 
         DB::connection(self::NATIONAL)->table('provinces')->insert([
             'code' => '12', 'name' => 'Sumatera Utara', 'created_at' => now(), 'updated_at' => now(),
@@ -60,12 +51,12 @@ class RegionalDatabaseManagerTest extends TestCase
 
     public function test_koneksi_regional_dipasang_sesuai_kode_provinsi(): void
     {
-        $this->daftarkanRegional('kopdes_regional_12', ['driver' => 'sqlite', 'database' => ':memory:']);
+        $this->daftarkanRegional('kopdes_regional_12', $this->kredensialRegionalUji());
 
         $nama = app(RegionalDatabaseManager::class)->connectionFor('12');
 
         $this->assertSame('kopdes_regional_12', $nama);
-        $this->assertSame('sqlite', DB::connection($nama)->getDriverName());
+        $this->assertSame('mysql', DB::connection($nama)->getDriverName());
     }
 
     public function test_provinsi_tanpa_database_regional_ditolak(): void
@@ -77,7 +68,7 @@ class RegionalDatabaseManagerTest extends TestCase
 
     public function test_nama_koneksi_di_luar_pola_ditolak(): void
     {
-        $this->daftarkanRegional('kopdes_national', ['driver' => 'sqlite', 'database' => ':memory:']);
+        $this->daftarkanRegional('kopdes_national', $this->kredensialRegionalUji());
 
         $this->expectException(InvalidArgumentException::class);
 
@@ -104,7 +95,7 @@ class RegionalDatabaseManagerTest extends TestCase
 
     public function test_database_regional_nonaktif_tidak_dipakai(): void
     {
-        $this->daftarkanRegional('kopdes_regional_12', ['driver' => 'sqlite', 'database' => ':memory:'], 'nonaktif');
+        $this->daftarkanRegional('kopdes_regional_12', $this->kredensialRegionalUji(), 'nonaktif');
 
         $this->expectException(RuntimeException::class);
 
