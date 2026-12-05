@@ -70,6 +70,13 @@ class RoleAssignmentService
                 'updated_at' => now(),
             ]);
         }
+
+        app(AuditService::class)->catat($actor->id, 'peran.tetapkan', 'user', (string) $target->id, [
+            'peran' => $roleName,
+            'cakupan' => $scopeType,
+            'kode_cakupan' => $scopeCode,
+            'sudah_ada' => $sudahAda,
+        ]);
     }
 
     private function validateScope(string $scopeType, ?string $scopeCode): void

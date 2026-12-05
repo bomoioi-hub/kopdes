@@ -33,7 +33,7 @@ class TutupBukuService
     {
         $db = DB::connection($connection);
 
-        return $db->transaction(function () use ($db, $connection, $cooperativeId, $tahun, $pengguna) {
+        $hasil = $db->transaction(function () use ($db, $connection, $cooperativeId, $tahun, $pengguna) {
             $organisasi = $db->table('cooperatives')->where('id', $cooperativeId)->lockForUpdate()->value('organization_id');
 
             if ($organisasi === null) {
@@ -105,6 +105,14 @@ class TutupBukuService
 
             return $this->bagiShu($db, $connection, $cooperativeId, $tahun, $idPeriode, $labaBersih, $akhir, $pengguna);
         });
+
+        app(AuditService::class)->catat($pengguna->id, 'tutup_buku', 'koperasi', $cooperativeId, [
+            'tahun' => $tahun,
+            'laba_bersih' => $hasil['laba_bersih'],
+            'anggota_penerima' => $hasil['anggota_penerima'],
+        ]);
+
+        return $hasil;
     }
 
     /**

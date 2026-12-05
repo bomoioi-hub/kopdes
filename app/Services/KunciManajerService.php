@@ -172,6 +172,8 @@ class KunciManajerService
         if ($jumlah === 0) {
             throw new InvalidArgumentException('Tidak ada kunci aktif untuk akun ini.');
         }
+
+        app(AuditService::class)->catat($pemberi->id, 'kunci.cabut', 'user', (string) $targetId, ['organisasi' => $organisasi]);
     }
 
     private function periksaKunci(string $base64): void

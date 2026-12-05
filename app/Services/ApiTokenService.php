@@ -33,6 +33,8 @@ class ApiTokenService
             'updated_at' => now(),
         ]);
 
+        app(AuditService::class)->catat(null, 'token_api.terbitkan', 'user', (string) $userId, ['nama' => $nama]);
+
         return $token;
     }
 
@@ -72,9 +74,15 @@ class ApiTokenService
      */
     public function cabutSemua(int $userId): int
     {
-        return DB::connection(self::KONEKSI)->table('api_tokens')
+        $jumlah = DB::connection(self::KONEKSI)->table('api_tokens')
             ->where('user_id', $userId)
             ->whereNull('revoked_at')
             ->update(['revoked_at' => now(), 'updated_at' => now()]);
+
+        if ($jumlah > 0) {
+            app(AuditService::class)->catat(null, 'token_api.cabut', 'user', (string) $userId, ['jumlah' => $jumlah]);
+        }
+
+        return $jumlah;
     }
 }

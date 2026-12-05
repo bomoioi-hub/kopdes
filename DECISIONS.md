@@ -106,3 +106,7 @@ Penjualan offline sekarang menerima transfer dan QRIS selain tunai. Penjualan no
 ## 2026-12-05 (pengecekan data ganda dan rekonsiliasi)
 
 Kunci idempotensi di pusat sebelumnya hanya dicek per koperasi. Jika dua unit dalam satu koperasi memakai kunci yang sama, penjualan kedua diabaikan diam-diam dan dianggap sudah tercatat. Sekarang kunci yang sama hanya boleh dipakai ulang oleh unit yang sama, yaitu untuk pengiriman ulang. Jika kunci itu milik unit lain, penjualan ditolak dengan pesan yang jelas dan tetap tertunda untuk ditinjau. Rekonsiliasi lokal membandingkan penjualan unit dengan pusat berdasarkan kunci dan membedakan cocok, total berbeda, belum terkirim, hilang di pusat, dan hanya di pusat. Pembandingan hanya membaca data. Koneksi yang putus di tengah pengiriman meninggalkan penjualan yang belum sampai sebagai tertunda dengan alasannya, dan pengiriman ulang tidak menggandakan penjualan yang sudah masuk.
+
+## 2026-12-05 (tahap 9: keamanan lanjutan)
+
+Pembatasan login dipasang per akun di samping per alamat, karena pembatasan per alamat saja bisa dilewati dengan banyak alamat. Tindakan sensitif dicatat di tabel audit_log yang hanya ditambah, tanpa kata sandi atau token asli dalam rinciannya. Kebijakan kata sandi diterapkan lewat perintah kopdes:atur-sandi di server, dan tidak diterapkan saat masuk, sehingga akun lama tidak terkunci keluar. Pencabutan token dan kunci dari terminal belum mencantumkan pelaku, dan ini dicatat sebagai sisa di AUDIT_KEAMANAN.md.
