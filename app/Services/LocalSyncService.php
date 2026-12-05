@@ -93,6 +93,7 @@ class LocalSyncService
             $barang,
             [['method' => 'tunai', 'amount' => (float) $jual->total]],
             diskon: (float) $jual->discount,
+            pajakPersen: (float) $jual->tax_persen,
             waktuTransaksi: (string) $jual->created_at,
             alasanDiskon: $jual->alasan_diskon
         );

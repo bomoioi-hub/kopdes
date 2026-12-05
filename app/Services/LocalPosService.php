@@ -107,7 +107,10 @@ class LocalPosService
                 app(PosSaleService::class)->periksaDiskon($pemberi, $organisasi, $diskon, $subtotal, $alasanDiskon);
             }
 
-            $total = round($subtotal - $diskon, 2);
+            $dasar = round($subtotal - $diskon, 2);
+            $tarifPajak = (float) config('kopdes.pajak.ppn_persen', 0);
+            $pajak = round($dasar * $tarifPajak / 100, 2);
+            $total = round($dasar + $pajak, 2);
 
             if ($tunai + 0.005 < $total) {
                 throw new InvalidArgumentException('Uang tunai kurang dari total penjualan.');
@@ -138,6 +141,8 @@ class LocalPosService
                 'subtotal' => $subtotal,
                 'discount' => round($diskon, 2),
                 'alasan_diskon' => $diskon > 0 ? trim((string) $alasanDiskon) : null,
+                'tax' => $pajak,
+                'tax_persen' => $tarifPajak,
                 'total' => $total,
                 'paid' => round($tunai, 2),
                 'change_amount' => round($tunai - $total, 2),

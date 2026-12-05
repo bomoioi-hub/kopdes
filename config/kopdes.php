@@ -23,6 +23,11 @@ return [
         'diskon_maks_persen' => 50,
     ],
 
+    // PPN dihitung dari dasar setelah diskon dan ditambahkan ke harga. PPh tidak dipungut dari penjualan unit.
+    'pajak' => [
+        'ppn_persen' => 11,
+    ],
+
     // Jadwal rotasi kunci manajer. Kunci yang sudah melewati masa berlaku ditandai jatuh tempo, tetapi tidak
     // dicabut otomatis. Penggantian tetap dilakukan lewat serah terima fisik.
     'kunci' => [

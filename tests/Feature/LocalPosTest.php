@@ -91,7 +91,7 @@ class LocalPosTest extends TestCase
     {
         $this->segarkan();
 
-        app(LocalPosService::class)->jual(1, 'KUNCI-1', [['product_id' => $this->produk, 'quantity' => 3]], 30000);
+        app(LocalPosService::class)->jual(1, 'KUNCI-1', [['product_id' => $this->produk, 'quantity' => 3]], 33300);
 
         $this->assertSame(7.0, app(LocalPosService::class)->sisaJatah($this->produk));
     }
@@ -103,7 +103,7 @@ class LocalPosTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('tidak mencukupi');
 
-        app(LocalPosService::class)->jual(1, 'KUNCI-2', [['product_id' => $this->produk, 'quantity' => 11]], 110000);
+        app(LocalPosService::class)->jual(1, 'KUNCI-2', [['product_id' => $this->produk, 'quantity' => 11]], 122100);
     }
 
     public function test_penjualan_yang_ditolak_tidak_mengurangi_jatah_atau_mencatat_transaksi(): void
@@ -111,7 +111,7 @@ class LocalPosTest extends TestCase
         $this->segarkan();
 
         try {
-            app(LocalPosService::class)->jual(1, 'KUNCI-3', [['product_id' => $this->produk, 'quantity' => 11]], 110000);
+            app(LocalPosService::class)->jual(1, 'KUNCI-3', [['product_id' => $this->produk, 'quantity' => 11]], 122100);
         } catch (InvalidArgumentException) {
         }
 
@@ -136,8 +136,8 @@ class LocalPosTest extends TestCase
         $this->segarkan();
         $layanan = app(LocalPosService::class);
 
-        $pertama = $layanan->jual(1, 'KUNCI-5', [['product_id' => $this->produk, 'quantity' => 4]], 40000);
-        $kedua = $layanan->jual(1, 'KUNCI-5', [['product_id' => $this->produk, 'quantity' => 4]], 40000);
+        $pertama = $layanan->jual(1, 'KUNCI-5', [['product_id' => $this->produk, 'quantity' => 4]], 44400);
+        $kedua = $layanan->jual(1, 'KUNCI-5', [['product_id' => $this->produk, 'quantity' => 4]], 44400);
 
         $this->assertSame($pertama, $kedua);
         $this->assertSame(6.0, $layanan->sisaJatah($this->produk));
@@ -147,7 +147,7 @@ class LocalPosTest extends TestCase
     {
         $this->segarkan();
 
-        $id = app(LocalPosService::class)->jual(1, 'KUNCI-6', [['product_id' => $this->produk, 'quantity' => 1]], 10000);
+        $id = app(LocalPosService::class)->jual(1, 'KUNCI-6', [['product_id' => $this->produk, 'quantity' => 1]], 11100);
 
         $baris = DB::connection('kopdes_local')->table('local_sale_items')->where('sale_id', $id)->first();
         $this->assertSame(10000.0, (float) $baris->unit_price);
@@ -157,7 +157,7 @@ class LocalPosTest extends TestCase
     public function test_penyegaran_ulang_tidak_mengatur_ulang_penjualan_yang_belum_dikirim(): void
     {
         $this->segarkan();
-        app(LocalPosService::class)->jual(1, 'KUNCI-7', [['product_id' => $this->produk, 'quantity' => 4]], 40000);
+        app(LocalPosService::class)->jual(1, 'KUNCI-7', [['product_id' => $this->produk, 'quantity' => 4]], 44400);
 
         $this->segarkan();
 

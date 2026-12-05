@@ -95,8 +95,8 @@ class PenerapanPaketTest extends TestCase
         app(KunciManajerService::class)->daftarkan($idKasir, $this->kunciKasir['sign_public'], $this->kunciKasir['box_public']);
 
         app(LocalSnapshotService::class)->segarkan($this->koneksi, $this->koperasi, $this->unit);
-        app(LocalPosService::class)->jual($this->kasir->id, 'TERAPKAN-1', [['product_id' => $this->produk, 'quantity' => 2]], 20000);
-        app(LocalPosService::class)->jual($this->kasir->id, 'TERAPKAN-2', [['product_id' => $this->produk, 'quantity' => 3]], 30000);
+        app(LocalPosService::class)->jual($this->kasir->id, 'TERAPKAN-1', [['product_id' => $this->produk, 'quantity' => 2]], 22200);
+        app(LocalPosService::class)->jual($this->kasir->id, 'TERAPKAN-2', [['product_id' => $this->produk, 'quantity' => 3]], 33300);
 
         $paket = app(TransferPaketService::class)->ekspor(
             $this->koperasi, $this->unit, $this->kasir->id, $this->kunciKasir['sign_secret'], $this->kunciInduk['box_public']

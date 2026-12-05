@@ -107,7 +107,7 @@ class KasirLokalTest extends TestCase
         $this->actingAs($this->kasir)->post('/lokal/kasir/jual', [
             'kunci' => 'LAYAR-1',
             'jumlah' => [$this->produk => 4],
-            'tunai' => 40000,
+            'tunai' => 44400,
         ])->assertRedirect(route('lokal.kasir'))->assertSessionHas('sukses');
 
         $sisa = DB::connection('kopdes_local')->table('local_allocations')->value('sold_since_sync');
@@ -122,7 +122,7 @@ class KasirLokalTest extends TestCase
         $this->actingAs($this->kasir)->post('/lokal/kasir/jual', [
             'kunci' => 'LAYAR-2',
             'jumlah' => [$this->produk => 11],
-            'tunai' => 110000,
+            'tunai' => 122100,
         ])->assertSessionHasErrors(['jual']);
 
         $this->assertSame(0, DB::connection('kopdes_local')->table('local_sales')->count());
