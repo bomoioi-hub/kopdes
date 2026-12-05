@@ -117,6 +117,34 @@ class PenerbitanKunciTest extends TestCase
         $kripto->bungkusKunci($kripto->buatKunci(), 'pendek');
     }
 
+    public function test_admin_induk_mencabut_kunci_manajer(): void
+    {
+        $service = app(KunciManajerService::class);
+        $service->terbitkan($this->induk, $this->kasirId, self::UJI_UNIT);
+
+        $service->cabut($this->induk, $this->kasirId, self::UJI_UNIT);
+
+        $this->assertNull($service->ambil($this->kasirId));
+    }
+
+    public function test_manajer_unit_tidak_bisa_mencabut_kunci(): void
+    {
+        $service = app(KunciManajerService::class);
+        $service->terbitkan($this->induk, $this->kasirId, self::UJI_UNIT);
+        $manajerUnit = User::on('kopdes_national')->find($this->kasirId);
+
+        $this->expectException(AuthorizationException::class);
+
+        $service->cabut($manajerUnit, $this->kasirId, self::UJI_UNIT);
+    }
+
+    public function test_mencabut_akun_tanpa_kunci_aktif_ditolak(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        app(KunciManajerService::class)->cabut($this->induk, $this->kasirId, self::UJI_UNIT);
+    }
+
     public function test_akun_tanpa_peran_di_organisasi_tidak_bisa_diterbitkan_kuncinya(): void
     {
         $tanpaPeran = $this->akunUji('Tanpa Peran');

@@ -87,7 +87,7 @@ class TransferPaketService
         $kunciPengirim = $this->kunci->ambil($pengirimId);
 
         if ($kunciPengirim === null) {
-            throw new InvalidArgumentException('Pengirim belum memiliki kunci yang terdaftar. Paket ditolak.');
+            throw new InvalidArgumentException('Pengirim belum memiliki kunci aktif atau kuncinya sudah dicabut. Paket ditolak.');
         }
 
         $isiJson = $this->kripto->bukaSegel(

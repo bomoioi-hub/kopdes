@@ -211,6 +211,20 @@ class TransferPaketTest extends TestCase
         $this->impor($paket);
     }
 
+    public function test_paket_dari_kunci_yang_sudah_dicabut_ditolak(): void
+    {
+        $paket = $this->ekspor();
+
+        $idInduk = $this->akunUji('Induk Uji');
+        $this->beriPeranUji($idInduk, 'admin_kopdes_induk', 'organization', self::UJI_INDUK);
+        app(KunciManajerService::class)->cabut(User::on('kopdes_national')->find($idInduk), $this->kasir->id, self::UJI_UNIT);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('kuncinya sudah dicabut');
+
+        $this->impor($paket);
+    }
+
     public function test_format_bukan_versi_dua_ditolak(): void
     {
         $this->expectException(InvalidArgumentException::class);

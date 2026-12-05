@@ -83,13 +83,34 @@ class KunciManajerService
      */
     public function ambil(int $userId): ?array
     {
-        $baris = DB::connection(self::NATIONAL_CONNECTION)->table('manager_public_keys')->where('user_id', $userId)->first();
+        $baris = DB::connection(self::NATIONAL_CONNECTION)->table('manager_public_keys')->where('user_id', $userId)
+            ->whereNull('revoked_at')
+            ->first();
 
         if ($baris === null) {
             return null;
         }
 
         return ['sign_public' => $baris->sign_public_key, 'box_public' => $baris->box_public_key];
+    }
+
+    /**
+     * Mencabut kunci manajer. Kunci yang dicabut tidak bisa dipakai lagi untuk memverifikasi paket baru.
+     */
+    public function cabut(User $pemberi, int $targetId, string $organisasi): void
+    {
+        if (! $this->access->can($pemberi, 'peran.tetapkan', 'organization', $organisasi)) {
+            throw new AuthorizationException('Akun ini tidak berwenang mencabut kunci untuk organisasi tersebut.');
+        }
+
+        $jumlah = DB::connection(self::NATIONAL_CONNECTION)->table('manager_public_keys')
+            ->where('user_id', $targetId)
+            ->whereNull('revoked_at')
+            ->update(['revoked_at' => now(), 'updated_at' => now()]);
+
+        if ($jumlah === 0) {
+            throw new InvalidArgumentException('Tidak ada kunci aktif untuk akun ini.');
+        }
     }
 
     private function periksaKunci(string $base64): void
