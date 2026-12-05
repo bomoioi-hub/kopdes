@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Menentukan menu yang boleh tampil untuk seorang pengguna, berdasarkan izin yang dimilikinya.
+ *
+ * Menu hanya memudahkan navigasi. Pemeriksaan izin yang sebenarnya tetap dilakukan
+ * oleh setiap layanan dan controller saat halaman dibuka.
+ */
+class MenuService
+{
+    private const NATIONAL_CONNECTION = 'kopdes_national';
+
+    public function __construct(private AccessChecker $access)
+    {
+    }
+
+    /**
+     * @return array<int, array{label: string, url: string}>
+     */
+    public function untukPengguna(User $pengguna): array
+    {
+        if ($pengguna->status !== 'aktif') {
+            return [];
+        }
+
+        $menu = [];
+
+        if ($this->access->can($pengguna, 'laporan.nasional.lihat', 'national')) {
+            $menu[] = ['label' => 'Laporan Nasional', 'url' => route('laporan.nasional')];
+        }
+
+        if ($this->provinsiRegional($pengguna) !== []) {
+            $menu[] = ['label' => 'Laporan Regional', 'url' => route('laporan.regional')];
+        }
+
+        if ($this->organisasiKeuangan($pengguna) !== []) {
+            $menu[] = ['label' => 'Laporan Keuangan', 'url' => route('laporan.keuangan')];
+        }
+
+        return $menu;
+    }
+
+    /**
+     * Kode provinsi tempat pengguna memiliki izin laporan.regional.lihat.
+     *
+     * @return array<int, string>
+     */
+    public function provinsiRegional(User $pengguna): array
+    {
+        if ($pengguna->status !== 'aktif') {
+            return [];
+        }
+
+        return $this->cakupanDenganIzin($pengguna, 'regional', 'laporan.regional.lihat');
+    }
+
+    /**
+     * Id organisasi tempat pengguna memiliki izin keuangan.lihat secara langsung.
+     *
+     * @return array<int, string>
+     */
+    public function organisasiKeuangan(User $pengguna): array
+    {
+        if ($pengguna->status !== 'aktif') {
+            return [];
+        }
+
+        return $this->cakupanDenganIzin($pengguna, 'organization', 'keuangan.lihat');
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function cakupanDenganIzin(User $pengguna, string $scopeType, string $izin): array
+    {
+        return DB::connection(self::NATIONAL_CONNECTION)
+            ->table('user_roles as ur')
+            ->join('role_permissions as rp', 'rp.role_id', '=', 'ur.role_id')
+            ->join('permissions as p', 'p.id', '=', 'rp.permission_id')
+            ->where('ur.user_id', $pengguna->id)
+            ->where('ur.scope_type', $scopeType)
+            ->where('p.name', $izin)
+            ->orderBy('ur.scope_code')
+            ->pluck('ur.scope_code')
+            ->unique()
+            ->values()
+            ->all();
+    }
+}

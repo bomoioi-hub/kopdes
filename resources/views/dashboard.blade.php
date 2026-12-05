@@ -1,24 +1,22 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard - KOPDES POS</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-<nav class="navbar navbar-dark bg-primary mb-4">
-    <div class="container">
-        <span class="navbar-brand">KOPDES POS</span>
-        <form method="POST" action="{{ url('/keluar') }}">
-            @csrf
-            <button type="submit" class="btn btn-outline-light btn-sm">Keluar</button>
-        </form>
-    </div>
-</nav>
-<div class="container">
+@extends('layouts.app')
+
+@section('judul', 'Beranda')
+
+@section('konten')
     <h1 class="h4">Selamat datang, {{ auth()->user()->name }}</h1>
-    <p class="text-muted">Halaman ini masih kosong. Menu sesuai peran akan ditambahkan pada tahap berikutnya.</p>
-</div>
-</body>
-</html>
+
+    @if (empty($menu))
+        <p class="text-muted">Akun ini belum memiliki menu. Hubungi admin yang memberi peran kepada Anda.</p>
+    @else
+        <p class="text-muted">Pilih laporan di menu atas. Menu yang tampil sesuai izin akun Anda.</p>
+        <div class="row g-3">
+            @foreach ($menu as $item)
+                <div class="col-md-4">
+                    <a href="{{ $item['url'] }}" class="card card-body shadow-sm text-decoration-none h-100">
+                        <span class="h6 mb-0">{{ $item['label'] }}</span>
+                    </a>
+                </div>
+            @endforeach
+        </div>
+    @endif
+@endsection
