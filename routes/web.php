@@ -8,7 +8,8 @@ Route::get('/', function () {
 });
 
 Route::get('/masuk', [AuthController::class, 'showLogin'])->middleware('guest')->name('login');
-Route::post('/masuk', [AuthController::class, 'login'])->middleware('guest');
+// Batas percobaan login: 5 kali per menit per alamat, untuk menghambat tebak kata sandi.
+Route::post('/masuk', [AuthController::class, 'login'])->middleware(['guest', 'throttle:5,1']);
 Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::get('/dashboard', function () {
