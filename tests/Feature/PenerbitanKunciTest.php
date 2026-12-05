@@ -145,6 +145,60 @@ class PenerbitanKunciTest extends TestCase
         app(KunciManajerService::class)->cabut($this->induk, $this->kasirId, self::UJI_UNIT);
     }
 
+    public function test_penggantian_manajer_mencabut_kunci_lama_dan_menerbitkan_untuk_pengganti(): void
+    {
+        $service = app(KunciManajerService::class);
+        $service->terbitkan($this->induk, $this->kasirId, self::UJI_UNIT);
+
+        $penggantiId = $this->akunUji('Pengganti Uji');
+        $this->beriPeranUji($penggantiId, 'admin_unit', 'organization', self::UJI_UNIT);
+
+        $kunciBaru = $service->gantiManajer($this->induk, self::UJI_UNIT, $this->kasirId, $penggantiId);
+
+        $this->assertNull($service->ambil($this->kasirId));
+        $this->assertSame($kunciBaru['sign_public'], $service->ambil($penggantiId)['sign_public']);
+        $this->assertSame(1, DB::connection('kopdes_national')->table('manajer_serah_terima')->count());
+    }
+
+    public function test_pengganti_tidak_menerima_kunci_jika_manajer_lama_tidak_punya_kunci_aktif(): void
+    {
+        $penggantiId = $this->akunUji('Pengganti Uji');
+        $this->beriPeranUji($penggantiId, 'admin_unit', 'organization', self::UJI_UNIT);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('tidak memiliki kunci aktif');
+
+        app(KunciManajerService::class)->gantiManajer($this->induk, self::UJI_UNIT, $this->kasirId, $penggantiId);
+    }
+
+    public function test_pengganti_yang_sudah_punya_kunci_ditolak(): void
+    {
+        $service = app(KunciManajerService::class);
+        $service->terbitkan($this->induk, $this->kasirId, self::UJI_UNIT);
+
+        $penggantiId = $this->akunUji('Pengganti Uji');
+        $this->beriPeranUji($penggantiId, 'admin_unit', 'organization', self::UJI_UNIT);
+        $service->terbitkan($this->induk, $penggantiId, self::UJI_UNIT);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('sudah memiliki kunci aktif');
+
+        $service->gantiManajer($this->induk, self::UJI_UNIT, $this->kasirId, $penggantiId);
+    }
+
+    public function test_manajer_unit_tidak_bisa_melakukan_penggantian(): void
+    {
+        $service = app(KunciManajerService::class);
+        $service->terbitkan($this->induk, $this->kasirId, self::UJI_UNIT);
+
+        $penggantiId = $this->akunUji('Pengganti Uji');
+        $manajerUnit = User::on('kopdes_national')->find($this->kasirId);
+
+        $this->expectException(AuthorizationException::class);
+
+        $service->gantiManajer($manajerUnit, self::UJI_UNIT, $this->kasirId, $penggantiId);
+    }
+
     public function test_akun_tanpa_peran_di_organisasi_tidak_bisa_diterbitkan_kuncinya(): void
     {
         $tanpaPeran = $this->akunUji('Tanpa Peran');

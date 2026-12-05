@@ -56,6 +56,46 @@ class KunciManajerService
         return $kunci;
     }
 
+    /**
+     * Penggantian manajer. Kunci manajer lama wajib sudah dikembalikan dan dicabut, sebelum kunci baru diterbitkan
+     * untuk pengganti. Penggantian dicatat di manajer_serah_terima.
+     *
+     * @return array{sign_public: string, sign_secret: string, box_public: string, box_secret: string}
+     */
+    public function gantiManajer(User $pemberi, string $organisasi, int $manajerLamaId, int $penggantiId): array
+    {
+        if ($manajerLamaId === $penggantiId) {
+            throw new InvalidArgumentException('Pengganti tidak boleh sama dengan manajer lama.');
+        }
+
+        if ($this->ambil($manajerLamaId) === null) {
+            throw new InvalidArgumentException('Manajer lama tidak memiliki kunci aktif untuk dikembalikan.');
+        }
+
+        if ($this->ambil($penggantiId) !== null) {
+            throw new InvalidArgumentException('Pengganti sudah memiliki kunci aktif.');
+        }
+
+        return DB::connection(self::NATIONAL_CONNECTION)->transaction(function () use ($pemberi, $organisasi, $manajerLamaId, $penggantiId) {
+            $this->cabut($pemberi, $manajerLamaId, $organisasi);
+            $dikembalikan = now();
+
+            $kunci = $this->terbitkan($pemberi, $penggantiId, $organisasi);
+
+            DB::connection(self::NATIONAL_CONNECTION)->table('manajer_serah_terima')->insert([
+                'organization_id' => $organisasi,
+                'user_lama_id' => $manajerLamaId,
+                'user_pengganti_id' => $penggantiId,
+                'kunci_dikembalikan_at' => $dikembalikan,
+                'kunci_diterbitkan_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            return $kunci;
+        });
+    }
+
     public function daftarkan(int $userId, string $signPublic, string $boxPublic): void
     {
         $this->periksaKunci($signPublic);
