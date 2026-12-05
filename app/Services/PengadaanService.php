@@ -22,7 +22,7 @@ class PengadaanService
 {
     private const SELISIH = 0.0005;
 
-    public function __construct(private AccessChecker $access, private StockService $stok)
+    public function __construct(private AccessChecker $access, private StockService $stok, private JurnalService $jurnal)
     {
     }
 
@@ -167,6 +167,16 @@ class PengadaanService
                 );
 
                 $this->stok->catat($connection, $cooperativeId, $gudangKoperasiId, $baris->product_id, $jumlah, 'masuk', "PO:{$pesananId}", $idBatch);
+
+                // Barang yang masuk menambah persediaan, dan utang ke pemasok bertambah sebesar nilai belinya.
+                $nilai = round($jumlah * (float) $baris->unit_cost, 2);
+
+                if ($nilai > 0) {
+                    $this->jurnal->catat($connection, $cooperativeId, 'Penerimaan barang pesanan', "PO:{$pesananId}", [
+                        ['akun' => '1-2000', 'debit' => $nilai],
+                        ['akun' => '2-1000', 'kredit' => $nilai],
+                    ]);
+                }
 
                 $db->table('purchase_order_items')
                     ->where('id', $baris->id)

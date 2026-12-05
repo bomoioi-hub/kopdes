@@ -23,7 +23,7 @@ class PosSaleService
 {
     private const METODE = ['tunai', 'transfer', 'qris'];
 
-    public function __construct(private AccessChecker $access, private StockService $stok)
+    public function __construct(private AccessChecker $access, private StockService $stok, private JurnalService $jurnal)
     {
     }
 
@@ -130,16 +130,21 @@ class PosSaleService
                 throw $e;
             }
 
+            $hpp = 0.0;
+
             foreach ($baris as $item) {
                 $db->table('sale_items')->insert([
                     'sale_id' => $id,
                     'product_id' => $item['product_id'],
                     'quantity' => $item['quantity'],
                     'unit_price' => $item['unit_price'],
+                    'unit_cost' => $item['unit_cost'],
                     'line_total' => $item['line_total'],
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+                $hpp += round($item['quantity'] * $item['unit_cost'], 2);
 
                 // Barang diambil dari batch yang paling cepat kedaluwarsa lebih dulu (FEFO).
                 foreach ($this->stok->alokasiFefo($connection, $cooperativeId, $warehouseId, $item['product_id'], $item['quantity']) as $bagian) {
@@ -157,6 +162,22 @@ class PosSaleService
                     'updated_at' => now(),
                 ]);
             }
+
+            // Jurnal penjualan: kas masuk sesuai pembayaran, pendapatan diakui, dan HPP dibebankan dari persediaan.
+            $baris = [];
+
+            foreach ($pembayaran as $p) {
+                $baris[] = ['akun' => '1-1000', 'debit' => round((float) $p['amount'], 2)];
+            }
+
+            $baris[] = ['akun' => '4-1000', 'kredit' => $total];
+
+            if ($hpp > 0) {
+                $baris[] = ['akun' => '5-1000', 'debit' => $hpp];
+                $baris[] = ['akun' => '1-2000', 'kredit' => $hpp];
+            }
+
+            $this->jurnal->catat($connection, $cooperativeId, 'Penjualan POS', "POS:{$id}", $baris);
 
             return $id;
         });
@@ -213,11 +234,25 @@ class PosSaleService
                 'product_id' => $productId,
                 'quantity' => $jumlah,
                 'unit_price' => $hargaSatuan,
+                'unit_cost' => $this->hargaBeliTerakhir($db, $productId),
                 'line_total' => $totalBaris,
             ];
         }
 
         return [$baris, round($subtotal, 2)];
+    }
+
+    /**
+     * Harga beli terakhir dari pesanan pembelian yang sudah diterima. Dipakai sebagai dasar HPP.
+     * Catatan: ini pendekatan sederhana, bukan metode rata-rata bergerak atau FIFO.
+     */
+    private function hargaBeliTerakhir($db, string $productId): float
+    {
+        return (float) ($db->table('purchase_order_items')
+            ->where('product_id', $productId)
+            ->where('quantity_received', '>', 0)
+            ->orderByDesc('id')
+            ->value('unit_cost') ?? 0);
     }
 
     private function periksaPembayaran(array $pembayaran, float $total): void
