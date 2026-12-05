@@ -6,9 +6,15 @@ Dokumen ini mencatat keputusan desain yang sudah disetujui oleh pemilik proyek, 
 
 Data akun, peran, dan hak akses hanya dikelola di database nasional. Database regional menyimpan salinan yang diperlukan untuk bekerja. Alasannya, hanya ada satu tempat untuk mencabut akses seseorang, dan audit lebih mudah dilakukan.
 
-## 2026-12-05: Jatah stok ditetapkan oleh koperasi induk
+## 2026-12-05: Jatah stok ditetapkan oleh koperasi induk (sebagian sudah diganti)
 
 Setiap unit memiliki jatah stok yang ditetapkan oleh koperasi induknya. Saat offline, unit hanya boleh menjual sampai batas jatahnya. Alasannya, dua unit tidak bisa menjual barang yang sama secara bersamaan tanpa saling mengetahui.
+
+Keputusan ini diubah pada tanggal yang sama. Perubahan jatah stok saat offline dilakukan oleh koperasi desa atau kelurahan itu sendiri, bukan oleh koperasi induk. Yang tetap berlaku adalah aturan bahwa unit tidak boleh menjual melebihi jatahnya ketika offline.
+
+## 2026-12-05: Tabel users di regional berisi salinan sebagian
+
+Database regional hanya menyimpan bagian data akun yang penting untuk bekerja di wilayahnya, bukan salinan penuh dari database nasional. Data akun yang lengkap tetap hanya ada di nasional.
 
 ## 2026-12-05: Cara kerja branch
 

@@ -10,7 +10,7 @@ Pemisahan ini punya tujuan yang jelas. Admin nasional tidak otomatis bisa mengub
 
 ## Database nasional
 
-Database ini berisi akun dan peran sebagai sumber kebenaran, sesuai keputusan yang sudah disetujui. Tabel users, roles, permissions, dan user_roles menyimpan siapa yang boleh masuk dan dengan hak apa. Tabel provinces, regencies, districts, dan villages menyimpan daftar wilayah Indonesia sampai tingkat desa. Tabel organizations dan organization_hierarchy menyimpan struktur koperasi induk dan unitnya. Tabel regional_databases dan regional_database_credentials mencatat database regional beserta kunci aksesnya yang disimpan terenkripsi. Tabel national_products, product_categories, dan regional_product_mappings menyimpan master produk tingkat nasional. Tabel national_aggregates menyimpan angka ringkasan untuk dashboard nasional. Tabel regional_sync_logs mencatat riwayat sinkronisasi dari setiap regional. Tabel api_clients, event_registry, system_settings, dan audit_logs mengatur integrasi, daftar kejadian sistem, pengaturan umum, dan jejak aktivitas.
+Database ini berisi akun dan peran sebagai sumber kebenaran, sesuai keputusan yang sudah disetujui. Database regional hanya menyimpan salinan sebagian dari data akun, yaitu bagian yang penting untuk bekerja di wilayahnya, seperti nama, peran, dan unit tempat bertugas. Tabel users, roles, permissions, dan user_roles menyimpan siapa yang boleh masuk dan dengan hak apa. Tabel provinces, regencies, districts, dan villages menyimpan daftar wilayah Indonesia sampai tingkat desa. Tabel organizations dan organization_hierarchy menyimpan struktur koperasi induk dan unitnya. Tabel regional_databases dan regional_database_credentials mencatat database regional beserta kunci aksesnya yang disimpan terenkripsi. Tabel national_products, product_categories, dan regional_product_mappings menyimpan master produk tingkat nasional. Tabel national_aggregates menyimpan angka ringkasan untuk dashboard nasional. Tabel regional_sync_logs mencatat riwayat sinkronisasi dari setiap regional. Tabel api_clients, event_registry, system_settings, dan audit_logs mengatur integrasi, daftar kejadian sistem, pengaturan umum, dan jejak aktivitas.
 
 ## Database regional
 
@@ -30,4 +30,6 @@ Setiap transaksi dan kejadian diberi UUID global, bukan hanya nomor urut lokal. 
 
 ## Pertanyaan yang masih terbuka
 
-Ada beberapa hal yang perlu diputuskan sebelum tabel-tabel ini dibangun. Pertama, apakah tabel users di regional berisi salinan penuh dari nasional, atau hanya data yang dibutuhkan untuk bekerja. Kedua, bagaimana mengatur jatah stok ketika koperasi induk mengubahnya saat unit sedang offline. Ketiga, apakah pembayaran QRIS memakai penyedia tertentu, karena ini menentukan bentuk tabel payments.
+Ada satu hal yang masih perlu diputuskan sebelum tabel-tabel ini dibangun. Apakah pembayaran QRIS memakai penyedia tertentu, karena ini menentukan bentuk tabel payments.
+
+Dua pertanyaan lain sudah dijawab dan dicatat di DECISIONS.md. Tabel users di regional hanya berisi salinan sebagian dari data akun. Perubahan jatah stok saat offline dilakukan oleh koperasi desa atau kelurahan itu sendiri, bukan oleh koperasi induk.
