@@ -17,6 +17,13 @@
 
 return [
 
+    // Jadwal rotasi kunci manajer. Kunci yang sudah melewati masa berlaku ditandai jatuh tempo, tetapi tidak
+    // dicabut otomatis. Penggantian tetap dilakukan lewat serah terima fisik.
+    'kunci' => [
+        'masa_berlaku_hari' => 365,
+        'peringatan_hari' => 30,
+    ],
+
     'scope_types' => ['national', 'regional', 'organization'],
 
     'roles' => [
