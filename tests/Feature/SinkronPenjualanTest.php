@@ -158,4 +158,20 @@ class SinkronPenjualanTest extends TestCase
 
         $this->assertSame(1, DB::connection($this->koneksi)->table('sales')->count());
     }
+
+    public function test_perintah_sinkron_otomatis_mengirim_penjualan_tertunda(): void
+    {
+        $this->jualOffline('SINKRON-6', 2);
+
+        $this->artisan('kopdes:sinkron-tertunda', ['organisasi' => self::UJI_UNIT])
+            ->assertSuccessful();
+
+        $this->assertSame(1, DB::connection($this->koneksi)->table('sales')->count());
+    }
+
+    public function test_perintah_gagal_untuk_organisasi_tidak_dikenal(): void
+    {
+        $this->artisan('kopdes:sinkron-tertunda', ['organisasi' => '99999999-9999-4999-8999-999999999999'])
+            ->assertFailed();
+    }
 }
