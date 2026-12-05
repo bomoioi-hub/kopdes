@@ -59,3 +59,7 @@ Admin koperasi induk yang memiliki izin peran.tetapkan atas organisasi manajer d
 ## 2026-12-05 (serah terima kunci saat manajer diganti)
 
 Manajer yang mundur wajib mengembalikan kunci kepada koperasi pusat sebelum mundur. Pengganti hanya menerima kunci baru dari koperasi pusat setelah kunci manajer lama dicabut. Penggantian dilakukan melalui satu alur yang mencabut kunci lama, mencatat waktu pengembalian di manajer_serah_terima, lalu menerbitkan kunci untuk pengganti dalam satu transaksi. Pengganti yang sudah memiliki kunci aktif ditolak, dan manajer lama yang tidak memiliki kunci aktif juga ditolak. Pengembalian fisik kunci dicatat oleh pusat ketika alur ini dijalankan, sehingga pencatatan bergantung pada kejujuran pusat sendiri.
+
+## 2026-12-05 (urutan penggantian manajer)
+
+Urutan penggantian manajer diperjelas. Pertama, pemberi harus memiliki izin atas organisasi tersebut. Kedua, akun pengganti harus sudah memiliki peran di organisasi itu, dan belum memiliki kunci aktif. Ketiga, kunci manajer lama dinonaktifkan dan perubahan ini langsung tersimpan. Keempat, baru kunci untuk pengganti diterbitkan, lalu penggantian dicatat. Jika pengecekan pada langkah kedua gagal, kunci lama tidak dinonaktifkan. Jika penerbitan kunci untuk pengganti gagal setelah kunci lama dinonaktifkan, kunci lama tetap nonaktif, dan pusat bisa menerbitkan ulang untuk pengganti.
