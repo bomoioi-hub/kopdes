@@ -74,3 +74,7 @@ Paket transfer yang sudah lolos impor diterapkan menjadi penjualan resmi lewat P
 ## 2026-12-05 (operasi kunci lewat perintah terminal)
 
 Ekspor dan impor paket dijalankan lewat perintah terminal kopdes:paket-ekspor dan kopdes:paket-impor, bukan lewat peramban. Alasannya, kunci privat manajer harus tetap berada di perangkat manajer, dan layar web berarti kunci harus diunggah ke server. Bundel kunci dibaca dari berkas lokal, dan kata sandinya diketik langsung di terminal sehingga tidak tercatat di riwayat perintah. Impor dengan opsi --terapkan langsung menerapkan paket ke penjualan resmi. Layar web hanya menampilkan status paket dan tanda terima.
+
+## 2026-12-05 (API baca tahap 1)
+
+Aplikasi terhubung memakai token API yang disimpan dalam bentuk hash SHA-256 di tabel api_tokens, dengan masa berlaku 30 hari. Token diterbitkan dan dicabut lewat perintah kopdes:token-api di server oleh admin nasional, sehingga token asli tidak pernah tampil di peramban. Setiap permintaan tetap diperiksa lewat AccessChecker, dan tahap ini hanya membuka dua endpoint baca: daftar organisasi yang boleh dilihat, dan saldo stok per unit. Stok per organisasi induk ditolak dengan 422, karena stok selalu dibaca per unit. Autentikasi memakai akun KOPDES, bukan sistem masuk tunggal kementerian.
