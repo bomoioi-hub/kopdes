@@ -90,3 +90,7 @@ Setiap paket impor mencatat akun kasir pengirimnya, dan kantor pusat bisa mencet
 ## 2026-12-05 (jadwal rotasi dan bukti penyerahan kunci)
 
 Setiap kunci manajer berlaku 365 hari, dengan peringatan 30 hari sebelum jatuh tempo. Nilai ini ada di konfigurasi dan bisa diubah. Kunci yang jatuh tempo hanya ditandai, tidak dicabut otomatis, karena penggantian harus lewat serah terima fisik. Perintah kopdes:kunci-jatuh-tempo menampilkan kunci yang perlu perhatian dan tidak mengubah apa pun. Setiap penyerahan (terbit) dan pengembalian (kembali) perangkat dicatat dengan nomor berita acara di bukti_penyerahan_kunci. Penyerahan hanya bisa dicatat untuk akun yang sudah memiliki kunci aktif. Penerbitan ulang setelah pencabutan kini mengembalikan kunci ke status aktif.
+
+## 2026-12-05 (penerbitan kunci lewat perintah pusat)
+
+Kunci manajer diterbitkan lewat perintah kopdes:kunci-terbitkan di server pusat, bukan lewat web. Pasangan kunci dibuat di sini, dibungkus dengan kata sandi yang diketik dua kali di terminal, lalu ditulis ke berkas bundel yang diserahkan lewat perangkat fisik. Kunci privat tidak pernah dikirim lewat jaringan atau ditampilkan di peramban. Pendaftaran kunci publik dan pencatatan bukti penyerahan dilakukan dalam satu transaksi. Jika transaksi gagal, berkas bundel yang baru dibuat dihapus, sehingga tidak ada kunci privat yang tertinggal tanpa pendaftaran. Berkas bundel yang sudah ada tidak pernah ditimpa. Berkas di server wajib dihapus setelah disalin ke perangkat.
