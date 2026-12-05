@@ -106,4 +106,26 @@ class RegionalCooperativeService
             throw new InvalidArgumentException('Unit tidak berada di bawah koperasi induk yang dipilih.');
         }
     }
+
+    /**
+     * Mengisi koordinat lokasi koperasi untuk peta persebaran. Koordinat dibatasi pada rentang bumi yang valid.
+     */
+    public function tetapkanKoordinat(string $connection, string $cooperativeId, float $lintang, float $bujur): void
+    {
+        if ($lintang < -90 || $lintang > 90 || $bujur < -180 || $bujur > 180) {
+            throw new InvalidArgumentException('Koordinat berada di luar rentang yang valid.');
+        }
+
+        $diperbarui = DB::connection($connection)->table('cooperatives')
+            ->where('id', $cooperativeId)
+            ->update([
+                'latitude' => round($lintang, 7),
+                'longitude' => round($bujur, 7),
+                'updated_at' => now(),
+            ]);
+
+        if ($diperbarui === 0) {
+            throw new InvalidArgumentException('Koperasi tidak ditemukan di database regional ini.');
+        }
+    }
 }

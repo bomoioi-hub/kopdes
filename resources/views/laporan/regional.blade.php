@@ -3,7 +3,13 @@
 @section('judul', 'Laporan Regional ' . $namaProvinsi)
 
 @section('konten')
-    <h1 class="h4 mb-3">Laporan Regional {{ $namaProvinsi ?? $data['provinsi'] }}</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Laporan Regional {{ $namaProvinsi ?? $data['provinsi'] }}</h1>
+        <div class="d-flex gap-2">
+            <a href="{{ route('laporan.regional.peta', $data['provinsi']) }}" class="btn btn-outline-secondary btn-sm">Peta persebaran</a>
+            <a href="{{ route('laporan.regional.csv', $data['provinsi']) }}" class="btn btn-outline-primary btn-sm">Unduh CSV</a>
+        </div>
+    </div>
     <p class="text-muted">Rincian per koperasi dalam provinsi ini. Angka hanya berisi ringkasan, tanpa nama atau nomor anggota.</p>
 
     <div class="row g-3 mb-4">
