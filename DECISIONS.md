@@ -16,6 +16,10 @@ Keputusan ini diubah pada tanggal yang sama. Perubahan jatah stok saat offline d
 
 Database regional hanya menyimpan bagian data akun yang penting untuk bekerja di wilayahnya, bukan salinan penuh dari database nasional. Data akun yang lengkap tetap hanya ada di nasional.
 
+## 2026-12-05: QRIS bersifat umum
+
+Pembayaran QRIS dapat berasal dari bank atau payment gateway mana pun. Karena itu, tabel payments tidak boleh dirancang untuk satu penyedia saja, dan nama penyedia harus disimpan sebagai data pada setiap pembayaran. Pemilihan penyedia resmi yang menerima pembayaran QRIS tetap perlu diverifikasi ke sumber resmi sebelum integrasi dibangun.
+
 ## 2026-12-05: Cara kerja branch
 
 Repositori memakai branch main dan develop. Pekerjaan baru dikerjakan di branch feature atau bugfix, lalu digabung ke develop lewat pull request. Main hanya berisi versi yang sudah diuji.

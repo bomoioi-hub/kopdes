@@ -30,6 +30,6 @@ Setiap transaksi dan kejadian diberi UUID global, bukan hanya nomor urut lokal. 
 
 ## Pertanyaan yang masih terbuka
 
-Ada satu hal yang masih perlu diputuskan sebelum tabel-tabel ini dibangun. Apakah pembayaran QRIS memakai penyedia tertentu, karena ini menentukan bentuk tabel payments.
+Ada satu hal yang masih perlu dipastikan sebelum tabel-tabel ini dibangun, yaitu apakah koperasi induk tetap bisa melihat dan membatalkan perubahan jatah stok yang dilakukan unit saat offline setelah unit kembali online.
 
-Dua pertanyaan lain sudah dijawab dan dicatat di DECISIONS.md. Tabel users di regional hanya berisi salinan sebagian dari data akun. Perubahan jatah stok saat offline dilakukan oleh koperasi desa atau kelurahan itu sendiri, bukan oleh koperasi induk.
+Pertanyaan-pertanyaan lain sudah dijawab dan dicatat di DECISIONS.md. Tabel users di regional hanya berisi salinan sebagian dari data akun. Perubahan jatah stok saat offline dilakukan oleh koperasi desa atau kelurahan itu sendiri, bukan oleh koperasi induk. QRIS dibuat umum, sehingga pembayaran bisa datang dari bank atau payment gateway mana pun, dan tabel payments tidak boleh bergantung pada satu penyedia tertentu.
