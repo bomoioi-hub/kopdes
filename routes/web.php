@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KasirLokalController;
+use App\Http\Controllers\KunciController;
 use App\Http\Controllers\LaporanController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +24,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/lokal/kasir/jual', [KasirLokalController::class, 'jual'])->name('lokal.kasir.jual');
     Route::post('/lokal/kasir/segarkan', [KasirLokalController::class, 'segarkan'])->name('lokal.kasir.segarkan');
     Route::post('/lokal/kasir/sinkron', [KasirLokalController::class, 'sinkron'])->name('lokal.kasir.sinkron');
+
+    Route::get('/kunci/{organisasi}', [KunciController::class, 'index'])
+        ->whereUuid('organisasi')->name('kunci.daftar');
+    Route::post('/kunci/{organisasi}/cabut', [KunciController::class, 'cabut'])
+        ->whereUuid('organisasi')->name('kunci.cabut');
 
     Route::get('/laporan/nasional', [LaporanController::class, 'nasional'])->name('laporan.nasional');
     Route::get('/laporan/regional', [LaporanController::class, 'regionalDaftar'])->name('laporan.regional');
