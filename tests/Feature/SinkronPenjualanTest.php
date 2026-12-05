@@ -89,7 +89,7 @@ class SinkronPenjualanTest extends TestCase
 
     private function jualOffline(string $kunci, float $jumlah): void
     {
-        app(LocalPosService::class)->jual($this->kasir->id, $kunci, [['product_id' => $this->produk, 'quantity' => $jumlah]], $jumlah * 10000);
+        app(LocalPosService::class)->jual($this->kasir->id, $kunci, [['product_id' => $this->produk, 'quantity' => $jumlah]], $jumlah * 11100);
     }
 
     private function sinkron(): array

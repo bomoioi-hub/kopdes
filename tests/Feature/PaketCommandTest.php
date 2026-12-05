@@ -98,8 +98,8 @@ class PaketCommandTest extends TestCase
         app(KunciManajerService::class)->daftarkan($this->induk, $this->kunciInduk['sign_public'], $this->kunciInduk['box_public']);
 
         app(LocalSnapshotService::class)->segarkan($this->koneksi, $this->koperasi, $this->unit);
-        app(LocalPosService::class)->jual($this->kasir->id, 'PAKET-1', [['product_id' => $this->produk, 'quantity' => 2]], 20000);
-        app(LocalPosService::class)->jual($this->kasir->id, 'PAKET-2', [['product_id' => $this->produk, 'quantity' => 3]], 30000);
+        app(LocalPosService::class)->jual($this->kasir->id, 'PAKET-1', [['product_id' => $this->produk, 'quantity' => 2]], 22200);
+        app(LocalPosService::class)->jual($this->kasir->id, 'PAKET-2', [['product_id' => $this->produk, 'quantity' => 3]], 33300);
     }
 
     protected function tearDown(): void
@@ -150,7 +150,7 @@ class PaketCommandTest extends TestCase
 
         $this->assertFileExists($tandaTerima);
         $html = file_get_contents($tandaTerima);
-        $this->assertStringContainsString('Rp 50.000', $html);
+        $this->assertStringContainsString('Rp 55.500', $html);
         $this->assertStringContainsString(hash('sha256', file_get_contents($keluaran)), $html);
         $this->assertStringContainsString('Kasir Uji', $html);
     }
