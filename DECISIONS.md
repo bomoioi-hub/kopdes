@@ -94,3 +94,7 @@ Setiap kunci manajer berlaku 365 hari, dengan peringatan 30 hari sebelum jatuh t
 ## 2026-12-05 (penerbitan kunci lewat perintah pusat)
 
 Kunci manajer diterbitkan lewat perintah kopdes:kunci-terbitkan di server pusat, bukan lewat web. Pasangan kunci dibuat di sini, dibungkus dengan kata sandi yang diketik dua kali di terminal, lalu ditulis ke berkas bundel yang diserahkan lewat perangkat fisik. Kunci privat tidak pernah dikirim lewat jaringan atau ditampilkan di peramban. Pendaftaran kunci publik dan pencatatan bukti penyerahan dilakukan dalam satu transaksi. Jika transaksi gagal, berkas bundel yang baru dibuat dihapus, sehingga tidak ada kunci privat yang tertinggal tanpa pendaftaran. Berkas bundel yang sudah ada tidak pernah ditimpa. Berkas di server wajib dihapus setelah disalin ke perangkat.
+
+## 2026-12-05 (diskon penjualan)
+
+Diskon hanya boleh diberikan oleh pemegang izin penjualan.diskon, yaitu manajer unit (peran admin unit). Alasan wajib diisi. Besarnya tidak boleh melebihi 50 persen dari subtotal, dan batas ini ada di konfigurasi. Setiap diskon dicatat di log_diskon bersama kasir, nilai, persentase, dan alasan. Aturan yang sama berlaku saat penjualan offline dibuat, saat disinkronkan, dan saat paket transfer diterapkan, sehingga tidak ada jalur yang melewatinya. Pajak PPh dan PPN belum dibuat karena tarif dan cara penerapannya belum ditetapkan.

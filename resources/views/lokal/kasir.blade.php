@@ -72,6 +72,16 @@
             </div>
 
             <div class="row g-2 align-items-end">
+                @if ($bisaDiskon)
+                    <div class="col-md-2">
+                        <label for="diskon" class="form-label">Diskon (Rp)</label>
+                        <input type="number" step="any" min="0" id="diskon" name="diskon" value="{{ old('diskon', 0) }}" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="alasan_diskon" class="form-label">Alasan diskon</label>
+                        <input type="text" id="alasan_diskon" name="alasan_diskon" value="{{ old('alasan_diskon') }}" maxlength="255" class="form-control" placeholder="Wajib jika ada diskon">
+                    </div>
+                @endif
                 <div class="col-md-4">
                     <label for="tunai" class="form-label">Uang tunai (Rp)</label>
                     <input type="number" step="any" min="0" id="tunai" name="tunai" value="{{ old('tunai') }}" class="form-control" required>

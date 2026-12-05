@@ -43,7 +43,8 @@ class PosSaleService
         array $pembayaran,
         float $diskon = 0.0,
         float $pajakPersen = 0.0,
-        ?string $waktuTransaksi = null
+        ?string $waktuTransaksi = null,
+        ?string $alasanDiskon = null
     ): string {
         $db = DB::connection($connection);
 
@@ -95,13 +96,17 @@ class PosSaleService
             throw new InvalidArgumentException('Persentase pajak tidak valid.');
         }
 
+        if ($diskon > 0) {
+            $this->periksaDiskon($kasir, $unit->organization_id, $diskon, $subtotal, $alasanDiskon);
+        }
+
         $dasar = $subtotal - $diskon;
         $pajak = round($dasar * $pajakPersen / 100, 2);
         $total = round($dasar + $pajak, 2);
 
         $this->periksaPembayaran($pembayaran, $total);
 
-        return $db->transaction(function () use ($db, $connection, $cooperativeId, $unitId, $kasir, $warehouseId, $kunciIdempotensi, $baris, $pembayaran, $subtotal, $diskon, $pajak, $total, $waktuTransaksi) {
+        return $db->transaction(function () use ($db, $connection, $cooperativeId, $unitId, $kasir, $warehouseId, $kunciIdempotensi, $baris, $pembayaran, $subtotal, $diskon, $pajak, $total, $waktuTransaksi, $alasanDiskon) {
             $id = (string) Str::uuid();
 
             try {
@@ -121,6 +126,17 @@ class PosSaleService
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
+                if ($diskon > 0) {
+                    $db->table('log_diskon')->insert([
+                        'cooperative_unit_id' => $unitId,
+                        'sale_id' => $id,
+                        'kasir_user_id' => $kasir->id,
+                        'diskon' => $diskon,
+                        'persen' => round($diskon / $subtotal * 100, 2),
+                        'alasan' => trim((string) $alasanDiskon),
+                        'created_at' => now(),
+                    ]);
+                }
             } catch (QueryException $e) {
                 // Kiriman bersamaan dengan kunci yang sama: ambil yang sudah tersimpan.
                 $sudahAda = $this->cariPenjualan($db, $cooperativeId, $kunciIdempotensi);
@@ -286,6 +302,28 @@ class PosSaleService
 
         if (abs(round($jumlah, 2) - $total) >= 0.005) {
             throw new InvalidArgumentException('Jumlah pembayaran harus sama dengan total transaksi.');
+        }
+    }
+
+    /**
+     * Aturan diskon: hanya pemegang izin penjualan.diskon, alasan wajib diisi, dan besarnya tidak melebihi batas
+     * persentase dari subtotal yang ditetapkan di konfigurasi.
+     */
+    public function periksaDiskon(User $pemberi, string $organisasi, float $diskon, float $subtotal, ?string $alasan): void
+    {
+        if (! $this->access->can($pemberi, 'penjualan.diskon', 'organization', $organisasi)) {
+            throw new AuthorizationException('Hanya manajer unit yang boleh memberi diskon.');
+        }
+
+        if (trim((string) $alasan) === '') {
+            throw new InvalidArgumentException('Alasan diskon wajib diisi.');
+        }
+
+        $persen = $subtotal > 0 ? $diskon / $subtotal * 100 : 0;
+        $maks = (float) config('kopdes.penjualan.diskon_maks_persen', 50);
+
+        if ($persen > $maks + 0.0001) {
+            throw new InvalidArgumentException("Diskon melebihi batas {$maks} persen dari subtotal.");
         }
     }
 }

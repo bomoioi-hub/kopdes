@@ -106,7 +106,9 @@ class PenerapanPaketService
             $jual['idempotency_key'],
             $barang,
             [['method' => 'tunai', 'amount' => (float) $jual['total']]],
-            waktuTransaksi: $jual['created_at'] ?? null
+            diskon: (float) ($jual['discount'] ?? 0),
+            waktuTransaksi: $jual['created_at'] ?? null,
+            alasanDiskon: $jual['alasan_diskon'] ?? null
         );
     }
 }

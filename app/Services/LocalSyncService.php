@@ -92,7 +92,9 @@ class LocalSyncService
             $jual->idempotency_key,
             $barang,
             [['method' => 'tunai', 'amount' => (float) $jual->total]],
-            waktuTransaksi: (string) $jual->created_at
+            diskon: (float) $jual->discount,
+            waktuTransaksi: (string) $jual->created_at,
+            alasanDiskon: $jual->alasan_diskon
         );
 
         $lokal->transaction(function () use ($lokal, $jual, $baris) {
