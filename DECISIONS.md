@@ -6,9 +6,31 @@ Dokumen ini mencatat keputusan desain yang sudah disetujui oleh pemilik proyek, 
 
 Data akun, peran, dan hak akses hanya dikelola di database nasional. Database regional menyimpan salinan yang diperlukan untuk bekerja. Alasannya, hanya ada satu tempat untuk mencabut akses seseorang, dan audit lebih mudah dilakukan.
 
-## 2026-12-05: Jatah stok ditetapkan oleh koperasi induk
+## 2026-12-05: Jatah stok ditetapkan oleh koperasi induk (sebagian sudah diganti)
 
 Setiap unit memiliki jatah stok yang ditetapkan oleh koperasi induknya. Saat offline, unit hanya boleh menjual sampai batas jatahnya. Alasannya, dua unit tidak bisa menjual barang yang sama secara bersamaan tanpa saling mengetahui.
+
+Keputusan ini diubah pada tanggal yang sama. Perubahan jatah stok saat offline dilakukan oleh koperasi desa atau kelurahan itu sendiri, bukan oleh koperasi induk. Yang tetap berlaku adalah aturan bahwa unit tidak boleh menjual melebihi jatahnya ketika offline.
+
+## 2026-12-05: Koperasi pusat hanya melihat, tidak mengubah stok unit
+
+Koperasi pusat (induk) tidak dapat mengubah atau membatalkan stok unit, baik saat unit offline maupun online. Koperasi pusat hanya dapat menampilkan data dan informasi dari unit-unit di bawahnya. Keputusan ini menggantikan aturan sebelumnya bahwa koperasi induk menetapkan jatah stok unit.
+
+## 2026-12-05: Batas kenaikan jatah stok unit ditentukan koperasi pusat
+
+Koperasi desa atau kelurahan (unit) boleh menaikkan jatahnya sendiri, tetapi hanya sampai batas tertentu. Batas itu ditentukan oleh koperasi pusat berdasarkan laporan yang sudah diterima pusat sebelumnya.
+
+Setiap kenaikan jatah, baik saat online maupun offline, harus diajukan terlebih dahulu. Kenaikan baru berlaku setelah atasannya menyetujui atau menolak pengajuan tersebut. Dalam pengaturan ini, koperasi pusat tetap tidak mengubah stok langsung, tetapi keputusannya menentukan apakah kenaikan jatah unit berlaku atau tidak.
+
+Selama unit offline, pengajuan kenaikan belum bisa diputuskan. Unit hanya boleh menjual sesuai jatah yang sudah disetujui sebelumnya, dan kenaikan yang diajukan belum berlaku sampai unit kembali online dan keputusan atasannya keluar.
+
+## 2026-12-05: Tabel users di regional berisi salinan sebagian
+
+Database regional hanya menyimpan bagian data akun yang penting untuk bekerja di wilayahnya, bukan salinan penuh dari database nasional. Data akun yang lengkap tetap hanya ada di nasional.
+
+## 2026-12-05: QRIS bersifat umum
+
+Pembayaran QRIS dapat berasal dari bank atau payment gateway mana pun. Karena itu, tabel payments tidak boleh dirancang untuk satu penyedia saja, dan nama penyedia harus disimpan sebagai data pada setiap pembayaran. Pemilihan penyedia resmi yang menerima pembayaran QRIS tetap perlu diverifikasi ke sumber resmi sebelum integrasi dibangun.
 
 ## 2026-12-05: Cara kerja branch
 
