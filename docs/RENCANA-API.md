@@ -44,8 +44,6 @@ Masa berlaku token ditetapkan 30 hari. Setelah itu token harus diperpanjang oleh
 
 Pengurus pusat yang ditunjuk adalah pegawai negeri sipil (PNS) kementerian. Penunjukan dan pergantiannya ditetapkan di luar KOPDES. Karena itu, ketika seorang pengurus diganti, token miliknya harus dicabut pada hari penggantian, dan pengganti menerima token baru. Pencabutan tidak menunggu token habis masa berlakunya.
 
-## Pertanyaan yang masih terbuka
-
-Apakah kementerian sudah memiliki sistem masuk tunggal (single sign-on) untuk pegawainya. Jika ada, autentikasi pengurus pusat sebaiknya memakai sistem itu, bukan akun KOPDES, dan rancangan token di atas perlu disesuaikan.
+Aplikasi terhubung adalah aplikasi terpisah, tetapi proses masuk tetap dilakukan lewat KOPDES. Karena itu, autentikasi tetap memakai akun KOPDES dan tidak memakai sistem masuk tunggal kementerian. Rancangan token di atas tidak perlu diubah untuk hal ini.
 
 Pertama, apakah aplikasi terpisah itu akan dipakai oleh kasir di unit, oleh pengurus di pusat, atau keduanya, karena jawabannya menentukan organisasi mana yang perlu dibuka. Kedua, apakah aplikasi itu perlu bekerja saat offline, karena jika ya, ia harus menyimpan data sendiri dan memakai alur sinkronisasi yang sudah ada. Ketiga, berapa lama token sebaiknya berlaku, dan apakah perlu proses perpanjangan.
