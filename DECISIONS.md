@@ -39,3 +39,15 @@ Repositori memakai branch main dan develop. Pekerjaan baru dikerjakan di branch 
 ## 2026-12-05: Autentikasi dua faktor dan catatan audit ditunda ke versi 2
 
 Autentikasi dua faktor untuk peran yang bisa melihat laporan keuangan dan menutup buku, serta catatan audit untuk tindakan sensitif seperti perubahan peran dan penutupan buku, ditunda ke versi 2. Versi 1 memakai kata sandi dengan pembatasan percobaan login. Panduan penggunaan untuk setiap admin ada di PANDUAN_PENGGUNA.md dan menjelaskan batasan ini kepada pengguna.
+
+## 2026-12-05 (pemegang kunci paket transfer)
+
+Setiap manajer kopdes memegang pasangan kunci sendiri. Kunci privat tetap berada di perangkat manajer, sedangkan kunci publik didaftarkan ke tabel manager_public_keys di database nasional. Paket transfer dienkripsi dengan sealed box untuk kunci publik penerima, lalu ciphertext dan id paket ditandatangani dengan Ed25519 oleh pengirim. Impor memverifikasi tanda tangan lebih dulu sebelum membuka isi, dan pengirim harus tetap memiliki izin penjualan di unit tersebut. Kebijakan ini belum mencakup pencabutan kunci, rotasi kunci, dan penyimpanan kunci privat di perangkat. Ketiganya perlu diputuskan sebelum paket dipakai di lapangan.
+
+## 2026-12-05 (revisi): kunci diterbitkan koperasi pusat
+
+Revisi atas keputusan pemegang kunci di atas. Pasangan kunci tidak dibangkitkan oleh manajer sendiri, melainkan diterbitkan oleh koperasi induk. Hanya admin koperasi induk yang memiliki izin peran.tetapkan atas organisasi target yang boleh menerbitkan kunci, dan target harus memiliki peran langsung di organisasi tersebut. Kunci privat dikembalikan sekali kepada pemberi untuk diserahkan kepada manajer, dan tidak disimpan di database nasional. Konsekuensinya, pusat sempat melihat kunci privat saat penerbitan, sehingga tanda tangan membuktikan paket berasal dari kunci yang diterbitkan pusat, bukan verifikasi terpisah atas manajer tertentu. Cara penyerahan kunci privat yang aman kepada manajer dan pencabutan kunci belum diputuskan.
+
+## 2026-12-05 (penyerahan kunci privat)
+
+Kunci privat yang diterbitkan koperasi induk diserahkan kepada manajer melalui perangkat fisik yang disediakan koperasi pusat. Sebelum dibawa, kunci dibungkus dengan kata sandi minimal 8 karakter memakai Argon2id dan secretbox, sehingga perangkat yang hilang tidak langsung membocorkan kunci. Pusat hanya menyimpan kunci privat dalam memori saat penerbitan, lalu menyerahkannya dalam bentuk bundel terkunci. Pembuatan dan pencatatan perangkat fisik dilakukan di luar aplikasi. Pencabutan kunci dan rotasi berkala belum diputuskan.
