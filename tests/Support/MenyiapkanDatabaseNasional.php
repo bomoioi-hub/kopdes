@@ -32,6 +32,27 @@ trait MenyiapkanDatabaseNasional
     }
 
     /**
+     * Menyiapkan database regional uji pada koneksi tertentu (misalnya kopdes_regional_12).
+     * Sama seperti database nasional, hanya database yang namanya berakhiran _test yang boleh dibersihkan.
+     */
+    protected function siapkanDatabaseRegional(string $connection): void
+    {
+        $nama = (string) config("database.connections.{$connection}.database");
+
+        if (! str_ends_with($nama, '_test')) {
+            throw new RuntimeException("Tes hanya boleh membersihkan database uji (berakhiran _test), bukan: {$nama}");
+        }
+
+        DB::purge($connection);
+        Schema::connection($connection)->dropAllTables();
+
+        $this->artisan('migrate', [
+            '--database' => $connection,
+            '--path' => 'database/migrations/regional',
+        ])->assertSuccessful();
+    }
+
+    /**
      * Kredensial database regional uji. Database ini berada di MySQL lokal yang sama.
      */
     protected function kredensialRegionalUji(): array
