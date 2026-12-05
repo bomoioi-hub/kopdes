@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\LaporanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -15,3 +16,13 @@ Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware('auth')->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/laporan/nasional', [LaporanController::class, 'nasional'])->name('laporan.nasional');
+    Route::get('/laporan/regional', [LaporanController::class, 'regionalDaftar'])->name('laporan.regional');
+    Route::get('/laporan/regional/{provinsi}', [LaporanController::class, 'regional'])
+        ->whereAlphaNumeric('provinsi')->name('laporan.regional.tampil');
+    Route::get('/laporan/keuangan', [LaporanController::class, 'keuanganDaftar'])->name('laporan.keuangan');
+    Route::get('/laporan/keuangan/{organisasi}', [LaporanController::class, 'keuangan'])
+        ->whereUuid('organisasi')->name('laporan.keuangan.tampil');
+});
