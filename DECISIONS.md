@@ -16,6 +16,10 @@ Keputusan ini diubah pada tanggal yang sama. Perubahan jatah stok saat offline d
 
 Koperasi pusat (induk) tidak dapat mengubah atau membatalkan stok unit, baik saat unit offline maupun online. Koperasi pusat hanya dapat menampilkan data dan informasi dari unit-unit di bawahnya. Keputusan ini menggantikan aturan sebelumnya bahwa koperasi induk menetapkan jatah stok unit.
 
+## 2026-12-05: Batas kenaikan jatah stok unit ditentukan koperasi pusat
+
+Koperasi desa atau kelurahan (unit) boleh menaikkan jatahnya sendiri, tetapi hanya sampai batas tertentu. Batas itu ditentukan oleh koperasi pusat berdasarkan laporan yang sudah diterima pusat sebelumnya. Batas ini adalah pembatas kenaikan, bukan perubahan stok. Jadi koperasi pusat tetap tidak mengubah stok unit, sesuai keputusan sebelumnya, dan hanya menentukan sampai di mana unit boleh menaikkan jatahnya.
+
 ## 2026-12-05: Tabel users di regional berisi salinan sebagian
 
 Database regional hanya menyimpan bagian data akun yang penting untuk bekerja di wilayahnya, bukan salinan penuh dari database nasional. Data akun yang lengkap tetap hanya ada di nasional.
