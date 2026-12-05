@@ -38,7 +38,7 @@ return [
         'admin_kopdes_induk' => [
             'label' => 'Admin Kopdes Induk',
             'scope' => 'organization',
-            'permissions' => ['unit.lihat', 'stok.lihat', 'keuangan.lihat', 'peran.tetapkan', 'batas.tetapkan', 'stok.setujui_kenaikan_jatah', 'penjualan.batalkan', 'pengadaan.kelola', 'distribusi.kelola'],
+            'permissions' => ['unit.lihat', 'stok.lihat', 'keuangan.lihat', 'keuangan.tutup_buku', 'peran.tetapkan', 'batas.tetapkan', 'stok.setujui_kenaikan_jatah', 'penjualan.batalkan', 'pengadaan.kelola', 'distribusi.kelola'],
             'can_assign' => ['admin_unit'],
         ],
 
@@ -51,4 +51,18 @@ return [
 
     ],
 
+    /*
+     * Pembagian SHU. Persentase ini ditentukan oleh AD/ART setiap koperasi, bukan oleh aturan teknis.
+     * Nilai di bawah ini hanya contoh dan HARUS dikonfirmasi sebelum dipakai untuk koperasi sungguhan.
+     * Jumlah seluruh persentase harus 100. Kategori 'cadangan' menerima sisa pembulatan.
+     */
+    'shu' => [
+        'persen' => [
+            'jasa_anggota' => 40,
+            'pengurus_pengawas' => 5,
+            'pendidikan' => 5,
+            'sosial' => 5,
+            'pengembangan' => 5,
+        ],
+    ],
 ];

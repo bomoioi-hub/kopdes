@@ -64,7 +64,7 @@ class LaporanKeuanganService
 
         $this->periksaIzin($pengguna, $connection, $cooperativeId);
 
-        $baris = $this->saldoAkun($connection, $cooperativeId, $dari, $sampai);
+        $baris = $this->saldoAkun($connection, $cooperativeId, $dari, $sampai, hanyaTransaksiBiasa: true);
 
         $pendapatan = $this->kelompok($baris, 'pendapatan', normal: 'kredit');
         $beban = $this->kelompok($baris, 'beban', normal: 'debit');
@@ -86,7 +86,7 @@ class LaporanKeuanganService
      *
      * @return array<int, object>
      */
-    private function saldoAkun(string $connection, string $cooperativeId, ?string $dari, string $sampai): array
+    private function saldoAkun(string $connection, string $cooperativeId, ?string $dari, string $sampai, bool $hanyaTransaksiBiasa = false): array
     {
         $query = DB::connection($connection)->table('accounts as a')
             ->leftJoin('journal_lines as l', 'l.account_id', '=', 'a.id')
@@ -95,6 +95,12 @@ class LaporanKeuanganService
             ->where(function ($q) use ($sampai) {
                 $q->whereNull('e.id')->orWhere('e.entry_date', '<=', $sampai);
             });
+
+        if ($hanyaTransaksiBiasa) {
+            $query->where(function ($q) {
+                $q->whereNull('e.id')->orWhere('e.jenis', 'biasa');
+            });
+        }
 
         if ($dari !== null) {
             $query->where(function ($q) use ($dari) {

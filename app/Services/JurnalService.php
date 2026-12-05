@@ -31,6 +31,10 @@ class JurnalService
         ['3-2000', 'Simpanan Wajib Anggota', 'modal'],
         ['4-1000', 'Pendapatan Penjualan', 'pendapatan'],
         ['5-1000', 'Harga Pokok Penjualan', 'beban'],
+        ['3-3000', 'SHU Tahun Berjalan', 'modal'],
+        ['3-4000', 'Cadangan', 'modal'],
+        ['2-4000', 'Utang SHU Anggota', 'kewajiban'],
+        ['2-5000', 'Dana SHU Lainnya', 'kewajiban'],
     ];
 
     public function pastikanBagan(string $connection, string $cooperativeId): void
@@ -53,7 +57,7 @@ class JurnalService
     /**
      * @param array<int, array{akun: string, debit?: float|int, kredit?: float|int}> $baris
      */
-    public function catat(string $connection, string $cooperativeId, string $deskripsi, ?string $referensi, array $baris): string
+    public function catat(string $connection, string $cooperativeId, string $deskripsi, ?string $referensi, array $baris, string $jenis = 'biasa'): string
     {
         if (count($baris) < 2) {
             throw new InvalidArgumentException('Jurnal minimal memiliki dua baris.');
@@ -61,7 +65,7 @@ class JurnalService
 
         $db = DB::connection($connection);
 
-        return $db->transaction(function () use ($db, $connection, $cooperativeId, $deskripsi, $referensi, $baris) {
+        return $db->transaction(function () use ($db, $connection, $cooperativeId, $deskripsi, $referensi, $baris, $jenis) {
             $this->pastikanBagan($connection, $cooperativeId);
 
             $totalDebit = 0.0;
@@ -100,6 +104,7 @@ class JurnalService
                 'entry_date' => now()->toDateString(),
                 'description' => $deskripsi,
                 'reference' => $referensi,
+                'jenis' => $jenis,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
