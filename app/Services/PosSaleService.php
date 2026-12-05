@@ -42,7 +42,8 @@ class PosSaleService
         array $barang,
         array $pembayaran,
         float $diskon = 0.0,
-        float $pajakPersen = 0.0
+        float $pajakPersen = 0.0,
+        ?string $waktuTransaksi = null
     ): string {
         $db = DB::connection($connection);
 
@@ -100,7 +101,7 @@ class PosSaleService
 
         $this->periksaPembayaran($pembayaran, $total);
 
-        return $db->transaction(function () use ($db, $connection, $cooperativeId, $unitId, $kasir, $warehouseId, $kunciIdempotensi, $baris, $pembayaran, $subtotal, $diskon, $pajak, $total) {
+        return $db->transaction(function () use ($db, $connection, $cooperativeId, $unitId, $kasir, $warehouseId, $kunciIdempotensi, $baris, $pembayaran, $subtotal, $diskon, $pajak, $total, $waktuTransaksi) {
             $id = (string) Str::uuid();
 
             try {
@@ -116,6 +117,7 @@ class PosSaleService
                     'tax' => $pajak,
                     'total' => $total,
                     'status' => 'selesai',
+                    'waktu_transaksi' => $waktuTransaksi ?? now(),
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);

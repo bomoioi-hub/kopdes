@@ -109,6 +109,20 @@ class SinkronPenjualanTest extends TestCase
         $this->assertSame(10.0, app(LocalPosService::class)->sisaJatah($this->produk));
     }
 
+    public function test_waktu_transaksi_offline_tetap_waktu_asli_setelah_disinkronkan(): void
+    {
+        Carbon::setTestNow('2026-12-02 08:00:00');
+        $this->jualOffline('SINKRON-WAKTU', 1);
+
+        Carbon::setTestNow('2026-12-05 09:00:00');
+        $this->sinkron();
+
+        $baris = DB::connection($this->koneksi)->table('sales')->first(['waktu_transaksi', 'created_at']);
+
+        $this->assertSame('2026-12-02 08:00:00', (string) $baris->waktu_transaksi);
+        $this->assertSame('2026-12-05 09:00:00', (string) $baris->created_at);
+    }
+
     public function test_pengiriman_ulang_tidak_mencatat_penjualan_dua_kali(): void
     {
         $this->jualOffline('SINKRON-2', 2);
