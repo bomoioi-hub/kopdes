@@ -1,0 +1,72 @@
+@extends('layouts.app')
+
+@section('judul', 'Kasir Unit')
+
+@section('konten')
+    <h1 class="h4 mb-1">Kasir Unit</h1>
+    <p class="text-muted">Penjualan di halaman ini dicatat di komputer unit dan tetap bisa dilakukan saat offline. Jumlah yang bisa dijual dibatasi sisa jatah unit.</p>
+
+    @if (session('sukses'))
+        <div class="alert alert-success">{{ session('sukses') }}</div>
+    @endif
+
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            @foreach ($errors->all() as $pesan)
+                <div>{{ $pesan }}</div>
+            @endforeach
+        </div>
+    @endif
+
+    <form method="POST" action="{{ route('lokal.kasir.segarkan') }}" class="mb-4">
+        @csrf
+        <button type="submit" class="btn btn-outline-secondary btn-sm">Perbarui data dari pusat</button>
+        <small class="text-muted ms-2">Hanya bisa dilakukan saat terhubung ke database regional.</small>
+    </form>
+
+    @if ($produk->isEmpty())
+        <div class="alert alert-warning">Belum ada produk di komputer ini. Lakukan pembaruan data dari pusat saat terhubung.</div>
+    @else
+        <form method="POST" action="{{ route('lokal.kasir.jual') }}" class="card card-body shadow-sm">
+            @csrf
+            <input type="hidden" name="kunci" value="{{ $kunci }}">
+
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Produk</th>
+                            <th class="text-end">Harga (Rp)</th>
+                            <th class="text-end">Sisa jatah</th>
+                            <th style="width: 140px;">Jumlah</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($produk as $p)
+                            <tr>
+                                <td>{{ $p['name'] }}</td>
+                                <td class="text-end">{{ number_format($p['unit_price'], 2, ',', '.') }}</td>
+                                <td class="text-end">{{ number_format($p['sisa'], 3, ',', '.') }}</td>
+                                <td>
+                                    <input type="number" step="any" min="0" max="{{ max($p['sisa'], 0) }}"
+                                           name="jumlah[{{ $p['id'] }}]" value="{{ old('jumlah.'.$p['id']) }}"
+                                           class="form-control form-control-sm" {{ $p['sisa'] <= 0 ? 'disabled' : '' }}>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label for="tunai" class="form-label">Uang tunai (Rp)</label>
+                    <input type="number" step="any" min="0" id="tunai" name="tunai" value="{{ old('tunai') }}" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary">Catat penjualan</button>
+                </div>
+            </div>
+        </form>
+    @endif
+@endsection
