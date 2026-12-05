@@ -70,3 +70,7 @@ Penjualan offline dikirim otomatis setiap 15 menit oleh perintah kopdes:sinkron-
 ## 2026-12-05 (penerapan paket transfer)
 
 Paket transfer yang sudah lolos impor diterapkan menjadi penjualan resmi lewat PenerapanPaketService. Setiap penjualan memakai kunci idempotensi dari paket sehingga penerapan ulang aman. Penjualan yang harga pusatnya berubah atau stoknya tidak cukup tetap tertahan dengan alasan tercatat, dan bisa dicoba lagi setelah masalahnya selesai. Paket ditandai diterapkan hanya jika seluruh penjualannya sudah diterapkan. Keputusan untuk memperlakukan selisih harga sebagai tertahan, bukan ditolak otomatis, mengikuti aturan sinkronisasi penjualan offline.
+
+## 2026-12-05 (operasi kunci lewat perintah terminal)
+
+Ekspor dan impor paket dijalankan lewat perintah terminal kopdes:paket-ekspor dan kopdes:paket-impor, bukan lewat peramban. Alasannya, kunci privat manajer harus tetap berada di perangkat manajer, dan layar web berarti kunci harus diunggah ke server. Bundel kunci dibaca dari berkas lokal, dan kata sandinya diketik langsung di terminal sehingga tidak tercatat di riwayat perintah. Impor dengan opsi --terapkan langsung menerapkan paket ke penjualan resmi. Layar web hanya menampilkan status paket dan tanda terima.
