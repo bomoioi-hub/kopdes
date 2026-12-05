@@ -47,3 +47,7 @@ Setiap manajer kopdes memegang pasangan kunci sendiri. Kunci privat tetap berada
 ## 2026-12-05 (revisi): kunci diterbitkan koperasi pusat
 
 Revisi atas keputusan pemegang kunci di atas. Pasangan kunci tidak dibangkitkan oleh manajer sendiri, melainkan diterbitkan oleh koperasi induk. Hanya admin koperasi induk yang memiliki izin peran.tetapkan atas organisasi target yang boleh menerbitkan kunci, dan target harus memiliki peran langsung di organisasi tersebut. Kunci privat dikembalikan sekali kepada pemberi untuk diserahkan kepada manajer, dan tidak disimpan di database nasional. Konsekuensinya, pusat sempat melihat kunci privat saat penerbitan, sehingga tanda tangan membuktikan paket berasal dari kunci yang diterbitkan pusat, bukan verifikasi terpisah atas manajer tertentu. Cara penyerahan kunci privat yang aman kepada manajer dan pencabutan kunci belum diputuskan.
+
+## 2026-12-05 (penyerahan kunci privat)
+
+Kunci privat yang diterbitkan koperasi induk diserahkan kepada manajer melalui perangkat fisik yang disediakan koperasi pusat. Sebelum dibawa, kunci dibungkus dengan kata sandi minimal 8 karakter memakai Argon2id dan secretbox, sehingga perangkat yang hilang tidak langsung membocorkan kunci. Pusat hanya menyimpan kunci privat dalam memori saat penerbitan, lalu menyerahkannya dalam bentuk bundel terkunci. Pembuatan dan pencatatan perangkat fisik dilakukan di luar aplikasi. Pencabutan kunci dan rotasi berkala belum diputuskan.

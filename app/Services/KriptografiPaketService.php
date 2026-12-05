@@ -82,6 +82,80 @@ class KriptografiPaketService
         return $isi;
     }
 
+    /**
+     * Membungkus kunci privat dengan kata sandi untuk dibawa di perangkat fisik. Kata sandi diubah menjadi kunci
+     * dengan Argon2id, lalu bundel dienkripsi dengan secretbox. Tanpa kata sandi yang benar, bundel tidak bisa dibuka.
+     *
+     * @param  array{sign_public: string, sign_secret: string, box_public: string, box_secret: string}  $kunci
+     */
+    public function bungkusKunci(array $kunci, string $sandi): string
+    {
+        $this->periksaSandi($sandi);
+
+        $salt = random_bytes(SODIUM_CRYPTO_PWHASH_SALTBYTES);
+        $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+        $kunciBungkus = $this->turunkanKunci($sandi, $salt);
+
+        $cipher = sodium_crypto_secretbox(json_encode($kunci), $nonce, $kunciBungkus);
+        sodium_memzero($kunciBungkus);
+
+        return base64_encode($salt.$nonce.$cipher);
+    }
+
+    /**
+     * @return array{sign_public: string, sign_secret: string, box_public: string, box_secret: string}
+     */
+    public function bukaKunci(string $bundel, string $sandi): array
+    {
+        $this->periksaSandi($sandi);
+
+        $biner = base64_decode($bundel, true);
+        $panjangHeader = SODIUM_CRYPTO_PWHASH_SALTBYTES + SODIUM_CRYPTO_SECRETBOX_NONCEBYTES;
+
+        if ($biner === false || strlen($biner) <= $panjangHeader) {
+            throw new InvalidArgumentException('Berkas kunci tidak valid.');
+        }
+
+        $salt = substr($biner, 0, SODIUM_CRYPTO_PWHASH_SALTBYTES);
+        $nonce = substr($biner, SODIUM_CRYPTO_PWHASH_SALTBYTES, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
+        $cipher = substr($biner, $panjangHeader);
+
+        $kunciBungkus = $this->turunkanKunci($sandi, $salt);
+        $isi = sodium_crypto_secretbox_open($cipher, $nonce, $kunciBungkus);
+        sodium_memzero($kunciBungkus);
+
+        if ($isi === false) {
+            throw new InvalidArgumentException('Kata sandi salah atau berkas kunci rusak.');
+        }
+
+        $kunci = json_decode($isi, true);
+
+        if (! is_array($kunci)) {
+            throw new InvalidArgumentException('Berkas kunci rusak.');
+        }
+
+        return $kunci;
+    }
+
+    private function turunkanKunci(string $sandi, string $salt): string
+    {
+        return sodium_crypto_pwhash(
+            SODIUM_CRYPTO_SECRETBOX_KEYBYTES,
+            $sandi,
+            $salt,
+            SODIUM_CRYPTO_PWHASH_OPSLIMIT_INTERACTIVE,
+            SODIUM_CRYPTO_PWHASH_MEMLIMIT_INTERACTIVE,
+            SODIUM_CRYPTO_PWHASH_ALG_ARGON2ID13
+        );
+    }
+
+    private function periksaSandi(string $sandi): void
+    {
+        if (mb_strlen($sandi) < 8) {
+            throw new InvalidArgumentException('Kata sandi berkas kunci minimal 8 karakter.');
+        }
+    }
+
     private function decode(string $base64): string
     {
         $hasil = base64_decode($base64, true);
