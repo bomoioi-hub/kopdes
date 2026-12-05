@@ -35,3 +35,7 @@ Pembayaran QRIS dapat berasal dari bank atau payment gateway mana pun. Karena it
 ## 2026-12-05: Cara kerja branch
 
 Repositori memakai branch main dan develop. Pekerjaan baru dikerjakan di branch feature atau bugfix, lalu digabung ke develop lewat pull request. Main hanya berisi versi yang sudah diuji.
+
+## 2026-12-05: Autentikasi dua faktor dan catatan audit ditunda ke versi 2
+
+Autentikasi dua faktor untuk peran yang bisa melihat laporan keuangan dan menutup buku, serta catatan audit untuk tindakan sensitif seperti perubahan peran dan penutupan buku, ditunda ke versi 2. Versi 1 memakai kata sandi dengan pembatasan percobaan login. Panduan penggunaan untuk setiap admin ada di PANDUAN_PENGGUNA.md dan menjelaskan batasan ini kepada pengguna.
