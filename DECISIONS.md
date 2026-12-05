@@ -22,6 +22,8 @@ Koperasi desa atau kelurahan (unit) boleh menaikkan jatahnya sendiri, tetapi han
 
 Setiap kenaikan jatah, baik saat online maupun offline, harus diajukan terlebih dahulu. Kenaikan baru berlaku setelah atasannya menyetujui atau menolak pengajuan tersebut. Dalam pengaturan ini, koperasi pusat tetap tidak mengubah stok langsung, tetapi keputusannya menentukan apakah kenaikan jatah unit berlaku atau tidak.
 
+Selama unit offline, pengajuan kenaikan belum bisa diputuskan. Unit hanya boleh menjual sesuai jatah yang sudah disetujui sebelumnya, dan kenaikan yang diajukan belum berlaku sampai unit kembali online dan keputusan atasannya keluar.
+
 ## 2026-12-05: Tabel users di regional berisi salinan sebagian
 
 Database regional hanya menyimpan bagian data akun yang penting untuk bekerja di wilayahnya, bukan salinan penuh dari database nasional. Data akun yang lengkap tetap hanya ada di nasional.
