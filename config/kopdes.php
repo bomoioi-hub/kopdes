@@ -38,14 +38,14 @@ return [
         'admin_kopdes_induk' => [
             'label' => 'Admin Kopdes Induk',
             'scope' => 'organization',
-            'permissions' => ['unit.lihat', 'stok.lihat', 'keuangan.lihat', 'anggota.kelola', 'peran.tetapkan', 'batas.tetapkan', 'stok.setujui_kenaikan_jatah'],
+            'permissions' => ['unit.lihat', 'stok.lihat', 'keuangan.lihat', 'anggota.kelola', 'peran.tetapkan', 'batas.tetapkan', 'stok.setujui_kenaikan_jatah', 'penjualan.batalkan'],
             'can_assign' => ['admin_unit'],
         ],
 
         'admin_unit' => [
             'label' => 'Admin Unit Desa/Kelurahan',
             'scope' => 'organization',
-            'permissions' => ['penjualan.buat', 'stok.ajukan_kenaikan_jatah'],
+            'permissions' => ['penjualan.buat', 'penjualan.retur', 'stok.ajukan_kenaikan_jatah'],
             'can_assign' => [],
         ],
 

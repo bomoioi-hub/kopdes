@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
  * - Peran nasional berlaku untuk semua wilayah dan organisasi.
  * - Peran regional berlaku untuk semua organisasi di provinsi yang sama.
  * - Peran organisasi berlaku untuk organisasi itu sendiri dan semua unit di bawahnya
- *   (menurut organization_hierarchy). Admin koperasi induk melihat unit-unitnya, tetapi
+ *   (menurut rantai parent_id). Admin koperasi induk melihat unit-unitnya, tetapi
  *   admin unit tidak melihat koperasi induknya atau unit saudaranya.
  * - Akun yang tidak aktif tidak punya izin apa pun.
  */
@@ -72,12 +72,7 @@ class AccessChecker
                     });
                 }
 
-                $leluhur = $db->table('organization_hierarchy')
-                    ->where('descendant_id', $scopeCode)
-                    ->pluck('ancestor_id')
-                    ->all();
-
-                $leluhur[] = $scopeCode;
+                $leluhur = $this->leluhurOrganisasi($db, $scopeCode);
 
                 $w->orWhere(function ($q) use ($leluhur) {
                     $q->where('ur.scope_type', 'organization')->whereIn('ur.scope_code', $leluhur);
@@ -86,5 +81,27 @@ class AccessChecker
         });
 
         return $query->pluck('r.name')->unique()->values()->all();
+    }
+
+    /**
+     * Menelusuri rantai parent_id dari organisasi sampai ke atas, termasuk organisasi itu sendiri.
+     *
+     * Sengaja tidak memakai tabel organization_hierarchy: tabel itu belum dirawat oleh kode mana pun,
+     * sehingga bisa tertinggal dan memberi izin yang salah. Rantai parent_id selalu jujur karena
+     * itulah sumber kebenaran struktur organisasi.
+     *
+     * @return array<int, string>
+     */
+    private function leluhurOrganisasi($db, string $organisasiId): array
+    {
+        $hasil = [];
+        $sekarang = $organisasiId;
+
+        while ($sekarang !== null && ! in_array($sekarang, $hasil, true)) {
+            $hasil[] = $sekarang;
+            $sekarang = $db->table('organizations')->where('id', $sekarang)->value('parent_id');
+        }
+
+        return $hasil;
     }
 }
