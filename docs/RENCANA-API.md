@@ -10,7 +10,7 @@ API tidak boleh mencakup operasi yang menyentuh kunci privat. Penerbitan, pengga
 
 ## Autentikasi dan token
 
-Setiap aplikasi terhubung memiliki akun sendiri di database nasional dengan peran khusus aplikasi. Admin nasional menerbitkan token untuk akun itu. Token ditampilkan sekali saat dibuat, lalu hanya disimpan dalam bentuk hash, sehingga kebocoran isi database tidak langsung membocorkan token. Setiap token dapat diberi tanggal kedaluwarsa dan dapat dicabut kapan pun tanpa mengganggu token lain.
+Setiap aplikasi terhubung memiliki akun sendiri di database nasional dengan peran khusus aplikasi. Admin nasional menerbitkan token untuk akun itu. Token ditampilkan sekali saat dibuat, lalu hanya disimpan dalam bentuk hash, sehingga kebocoran isi database tidak langsung membocorkan token. Setiap token berlaku 30 hari, lalu harus diperpanjang, dan dapat dicabut kapan pun tanpa mengganggu token lain.
 
 Permintaan membawa token di header Authorization. Token hanya berlaku untuk organisasi yang diberikan kepadanya. Dengan cara ini, aplikasi yang hanya terhubung dengan satu unit tidak bisa membaca data koperasi lain, walaupun tokennya valid. Pemeriksaan ini memakai AccessChecker yang sama, bukan aturan baru.
 
@@ -36,6 +36,14 @@ Operasi kunci, pembatalan penjualan, perubahan jatah stok, dan penambahan anggot
 
 Setiap endpoint diuji dengan token yang sah, token tanpa izin, token yang sudah dicabut, dan token dari organisasi lain. Permintaan tulis juga diuji dengan kunci idempotensi yang sama dua kali untuk memastikan tidak ada data ganda.
 
-## Pertanyaan yang perlu dijawab sebelum pengerjaan
+## Keputusan awal
+
+Pengguna aplikasi terhubung adalah pengurus pusat yang ditunjuk. Karena itu, token hanya membuka data organisasi induk tempat pengurus itu ditunjuk beserta unit-unit di bawahnya, dan tahap 1 tidak membuka layar atau data kasir. Pengurus pusat bekerja secara daring, sehingga aplikasi ini tidak memerlukan penyimpanan lokal dan tidak memakai alur sinkronisasi offline. Tahap 2 yang menulis data penjualan kemungkinan tidak diperlukan untuk pengguna ini, dan akan diputuskan ulang bila ada kebutuhan.
+
+Masa berlaku token ditetapkan 30 hari. Setelah itu token harus diperpanjang oleh admin nasional.
+
+Pengurus pusat yang ditunjuk adalah pegawai negeri sipil (PNS) kementerian. Penunjukan dan pergantiannya ditetapkan di luar KOPDES. Karena itu, ketika seorang pengurus diganti, token miliknya harus dicabut pada hari penggantian, dan pengganti menerima token baru. Pencabutan tidak menunggu token habis masa berlakunya.
+
+Aplikasi terhubung adalah aplikasi terpisah, tetapi proses masuk tetap dilakukan lewat KOPDES. Karena itu, autentikasi tetap memakai akun KOPDES dan tidak memakai sistem masuk tunggal kementerian. Rancangan token di atas tidak perlu diubah untuk hal ini.
 
 Pertama, apakah aplikasi terpisah itu akan dipakai oleh kasir di unit, oleh pengurus di pusat, atau keduanya, karena jawabannya menentukan organisasi mana yang perlu dibuka. Kedua, apakah aplikasi itu perlu bekerja saat offline, karena jika ya, ia harus menyimpan data sendiri dan memakai alur sinkronisasi yang sudah ada. Ketiga, berapa lama token sebaiknya berlaku, dan apakah perlu proses perpanjangan.
