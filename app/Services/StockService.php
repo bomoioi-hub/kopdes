@@ -197,6 +197,31 @@ class StockService
         return $alokasi;
     }
 
+    /**
+     * Mengembalikan batch yang sudah ada di gudang dengan kode dan tanggal yang sama, atau membuatnya jika belum ada.
+     * Dipakai saat barang berpindah gudang, supaya tanggal kedaluwarsanya ikut terbawa.
+     */
+    public function batchUntuk(string $connection, string $cooperativeId, string $warehouseId, string $productId, string $kode, ?string $kedaluwarsa): string
+    {
+        $db = DB::connection($connection);
+
+        $ada = $db->table('stock_batches')
+            ->where('warehouse_id', $warehouseId)
+            ->where('product_id', $productId)
+            ->where('batch_code', $kode)
+            ->first();
+
+        if ($ada === null) {
+            return $this->buatBatch($connection, $cooperativeId, $warehouseId, $productId, $kode, $kedaluwarsa);
+        }
+
+        if ($ada->expiry_date !== $kedaluwarsa) {
+            throw new InvalidArgumentException("Batch {$kode} sudah ada dengan tanggal kedaluwarsa yang berbeda.");
+        }
+
+        return $ada->id;
+    }
+
     public function saldo(string $connection, string $warehouseId, string $productId): float
     {
         return $this->saldoDari(DB::connection($connection), $warehouseId, $productId);
