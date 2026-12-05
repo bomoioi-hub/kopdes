@@ -31,7 +31,7 @@ return [
         'admin_regional' => [
             'label' => 'Admin Regional',
             'scope' => 'regional',
-            'permissions' => ['wilayah.lihat', 'koperasi.lihat', 'stok.lihat', 'peran.tetapkan'],
+            'permissions' => ['wilayah.lihat', 'koperasi.lihat', 'stok.lihat', 'peran.tetapkan', 'laporan.regional.lihat'],
             'can_assign' => ['admin_kopdes_induk'],
         ],
 
