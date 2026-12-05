@@ -9,7 +9,10 @@
 | dan layanan penetapan peran juga memakai aturan "can_assign" dari sini.
 |
 | can_assign: daftar peran yang boleh dibentuk oleh pemegang peran ini,
-| dengan cakupan yang sama dengan cakupan peran pembentuknya.
+| di cakupan yang sama dengan cakupan peran pembentuknya.
+|
+| scope: jenis cakupan yang wajib dipakai peran ini. Admin koperasi induk dan admin unit
+| selalu terikat pada satu organisasi, bukan pada provinsi.
 */
 
 return [
@@ -20,24 +23,28 @@ return [
 
         'admin_nasional' => [
             'label' => 'Admin Nasional',
+            'scope' => 'national',
             'permissions' => ['wilayah.kelola', 'wilayah.lihat', 'laporan.nasional.lihat', 'peran.tetapkan'],
             'can_assign' => ['admin_regional'],
         ],
 
         'admin_regional' => [
             'label' => 'Admin Regional',
+            'scope' => 'regional',
             'permissions' => ['wilayah.lihat', 'koperasi.lihat', 'stok.lihat', 'peran.tetapkan'],
             'can_assign' => ['admin_kopdes_induk'],
         ],
 
         'admin_kopdes_induk' => [
             'label' => 'Admin Kopdes Induk',
+            'scope' => 'organization',
             'permissions' => ['unit.lihat', 'stok.lihat', 'keuangan.lihat', 'anggota.kelola', 'peran.tetapkan'],
             'can_assign' => ['admin_unit'],
         ],
 
         'admin_unit' => [
             'label' => 'Admin Unit Desa/Kelurahan',
+            'scope' => 'organization',
             'permissions' => ['penjualan.buat', 'stok.ajukan_kenaikan_jatah'],
             'can_assign' => [],
         ],
