@@ -16,12 +16,14 @@ use InvalidArgumentException;
  * - Pengurangan jatah dilakukan dengan satu pembaruan bersyarat, sehingga dua penjualan bersamaan
  *   tidak bisa sama-sama lolos melewati sisa jatah.
  * - HPP diambil dari salinan lokal, bukan dari database regional.
- * - Versi lokal ini hanya menerima pembayaran tunai. Diskon dan pajak belum didukung.
+ * - Pembayaran tunai atau non-tunai (transfer dan QRIS). Non-tunai wajib menyebut penyedia dan dicatat lunas pas.
  * - Kunci idempotensi yang sama mengembalikan penjualan yang sudah tercatat, tanpa mencatat ulang.
  */
 class LocalPosService
 {
     private const LOCAL_CONNECTION = 'kopdes_local';
+
+    private const METODE = ['tunai', 'transfer', 'qris'];
 
     public function sisaJatah(string $productId): float
     {
@@ -37,11 +39,21 @@ class LocalPosService
     /**
      * @param  array<int, array{product_id: string, quantity: float|int}>  $barang
      */
-    public function jual(int $kasirId, string $kunciIdempotensi, array $barang, float $tunai, float $diskon = 0.0, ?string $alasanDiskon = null, ?string $organisasi = null): string
+    public function jual(int $kasirId, string $kunciIdempotensi, array $barang, float $tunai, float $diskon = 0.0, ?string $alasanDiskon = null, ?string $organisasi = null, string $metode = 'tunai', ?string $penyedia = null): string
     {
         $db = DB::connection(self::LOCAL_CONNECTION);
 
-        return $db->transaction(function () use ($db, $kasirId, $kunciIdempotensi, $barang, $tunai, $diskon, $alasanDiskon, $organisasi) {
+        if (! in_array($metode, self::METODE, true)) {
+            throw new InvalidArgumentException('Metode pembayaran tidak dikenal.');
+        }
+
+        $penyedia = trim((string) $penyedia) ?: null;
+
+        if ($metode !== 'tunai' && $penyedia === null) {
+            throw new InvalidArgumentException('Penyedia pembayaran wajib diisi untuk transfer atau QRIS.');
+        }
+
+        return $db->transaction(function () use ($db, $kasirId, $kunciIdempotensi, $barang, $tunai, $diskon, $alasanDiskon, $organisasi, $metode, $penyedia) {
             $ada = $db->table('local_sales')->where('idempotency_key', $kunciIdempotensi)->value('id');
 
             if ($ada !== null) {
@@ -112,7 +124,10 @@ class LocalPosService
             $pajak = round($dasar * $tarifPajak / 100, 2);
             $total = round($dasar + $pajak, 2);
 
-            if ($tunai + 0.005 < $total) {
+            // Pembayaran non-tunai dianggap lunas pas: kasir tidak menerima uang kembalian dari transfer atau QRIS.
+            $dibayar = $metode === 'tunai' ? $tunai : $total;
+
+            if ($metode === 'tunai' && $tunai + 0.005 < $total) {
                 throw new InvalidArgumentException('Uang tunai kurang dari total penjualan.');
             }
 
@@ -144,8 +159,10 @@ class LocalPosService
                 'tax' => $pajak,
                 'tax_persen' => $tarifPajak,
                 'total' => $total,
-                'paid' => round($tunai, 2),
-                'change_amount' => round($tunai - $total, 2),
+                'paid' => round($dibayar, 2),
+                'change_amount' => round($dibayar - $total, 2),
+                'metode_bayar' => $metode,
+                'penyedia_bayar' => $metode === 'tunai' ? null : $penyedia,
                 'synced_at' => null,
                 'created_at' => $now,
                 'updated_at' => $now,

@@ -82,9 +82,21 @@
                         <input type="text" id="alasan_diskon" name="alasan_diskon" value="{{ old('alasan_diskon') }}" maxlength="255" class="form-control" placeholder="Wajib jika ada diskon">
                     </div>
                 @endif
-                <div class="col-md-4">
+                <div class="col-md-2">
+                    <label for="metode" class="form-label">Pembayaran</label>
+                    <select id="metode" name="metode" class="form-select">
+                        <option value="tunai" @selected(old('metode', 'tunai') === 'tunai')>Tunai</option>
+                        <option value="transfer" @selected(old('metode') === 'transfer')>Transfer</option>
+                        <option value="qris" @selected(old('metode') === 'qris')>QRIS</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="penyedia" class="form-label">Bank / penyedia</label>
+                    <input type="text" id="penyedia" name="penyedia" value="{{ old('penyedia') }}" maxlength="100" class="form-control" placeholder="Wajib untuk transfer/QRIS">
+                </div>
+                <div class="col-md-2">
                     <label for="tunai" class="form-label">Uang tunai (Rp)</label>
-                    <input type="number" step="any" min="0" id="tunai" name="tunai" value="{{ old('tunai') }}" class="form-control" required>
+                    <input type="number" step="any" min="0" id="tunai" name="tunai" value="{{ old('tunai') }}" class="form-control" placeholder="Hanya untuk tunai">
                 </div>
                 <div class="col-md-4">
                     <button type="submit" class="btn btn-primary">Catat penjualan</button>

@@ -98,3 +98,7 @@ Kunci manajer diterbitkan lewat perintah kopdes:kunci-terbitkan di server pusat,
 ## 2026-12-05 (diskon penjualan)
 
 Diskon hanya boleh diberikan oleh pemegang izin penjualan.diskon, yaitu manajer unit (peran admin unit). Alasan wajib diisi. Besarnya tidak boleh melebihi 50 persen dari subtotal, dan batas ini ada di konfigurasi. Setiap diskon dicatat di log_diskon bersama kasir, nilai, persentase, dan alasan. Aturan yang sama berlaku saat penjualan offline dibuat, saat disinkronkan, dan saat paket transfer diterapkan, sehingga tidak ada jalur yang melewatinya. Pajak PPh dan PPN belum dibuat karena tarif dan cara penerapannya belum ditetapkan.
+
+## 2026-12-05 (pembayaran non-tunai offline)
+
+Penjualan offline sekarang menerima transfer dan QRIS selain tunai. Penjualan non-tunai dicatat lunas pas tanpa uang kembalian, dan wajib menyebut penyedia (nama bank atau penyedia QRIS), mengikuti aturan yang sudah berlaku di pusat. Metode dan penyedia disimpan di penjualan lokal, dikirim ke pusat sebagai pembayaran yang sama saat sinkronisasi, dan dibawa dalam paket transfer agar penerapan di pusat mencatat metode yang benar. Penjualan lama tanpa metode dianggap tunai.
