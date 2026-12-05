@@ -51,3 +51,7 @@ Revisi atas keputusan pemegang kunci di atas. Pasangan kunci tidak dibangkitkan 
 ## 2026-12-05 (penyerahan kunci privat)
 
 Kunci privat yang diterbitkan koperasi induk diserahkan kepada manajer melalui perangkat fisik yang disediakan koperasi pusat. Sebelum dibawa, kunci dibungkus dengan kata sandi minimal 8 karakter memakai Argon2id dan secretbox, sehingga perangkat yang hilang tidak langsung membocorkan kunci. Pusat hanya menyimpan kunci privat dalam memori saat penerbitan, lalu menyerahkannya dalam bentuk bundel terkunci. Pembuatan dan pencatatan perangkat fisik dilakukan di luar aplikasi. Pencabutan kunci dan rotasi berkala belum diputuskan.
+
+## 2026-12-05 (pencabutan kunci)
+
+Admin koperasi induk yang memiliki izin peran.tetapkan atas organisasi manajer dapat mencabut kunci manajer tersebut. Kunci yang dicabut tidak lagi dipakai untuk memverifikasi paket baru, sehingga paket yang ditandatangani dengannya ditolak saat impor. Paket yang sudah diimpor sebelum pencabutan tetap tersimpan di staging. Rotasi kunci berkala belum diputuskan.
