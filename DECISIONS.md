@@ -63,3 +63,6 @@ Manajer yang mundur wajib mengembalikan kunci kepada koperasi pusat sebelum mund
 ## 2026-12-05 (urutan penggantian manajer)
 
 Urutan penggantian manajer diperjelas. Pertama, pemberi harus memiliki izin atas organisasi tersebut. Kedua, akun pengganti harus sudah memiliki peran di organisasi itu, dan belum memiliki kunci aktif. Ketiga, kunci manajer lama dinonaktifkan dan perubahan ini langsung tersimpan. Keempat, baru kunci untuk pengganti diterbitkan, lalu penggantian dicatat. Jika pengecekan pada langkah kedua gagal, kunci lama tidak dinonaktifkan. Jika penerbitan kunci untuk pengganti gagal setelah kunci lama dinonaktifkan, kunci lama tetap nonaktif, dan pusat bisa menerbitkan ulang untuk pengganti.
+## 2026-12-05 (sinkronisasi otomatis)
+
+Penjualan offline dikirim otomatis setiap 15 menit oleh perintah kopdes:sinkron-tertunda. Node hanya menjalankan perintah ini jika variabel KOPDES_UNIT_ORGANIZATION_ID sudah diisi. Jika database regional belum bisa dihubungi, perintah hanya mencatat peringatan dan dicoba lagi pada jadwal berikutnya. Penjualan yang harganya berubah atau stoknya tidak cukup tetap tertunda dan alasannya dicatat.
