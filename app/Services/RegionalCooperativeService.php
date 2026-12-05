@@ -9,15 +9,19 @@ use InvalidArgumentException;
 /**
  * Mengelola data identitas koperasi di satu database regional.
  *
- * Koneksi selalu diterima sebagai parameter. Nilai ini harus berasal dari RegionalDatabaseManager,
- * bukan dari input pengguna.
+ * Koneksi regional selalu diterima sebagai parameter. Nilai ini harus berasal dari
+ * RegionalDatabaseManager, bukan dari input pengguna.
  *
- * Aturan:
- * - Satu organisasi nasional hanya boleh terdaftar sebagai satu koperasi atau satu unit.
- * - Unit harus berada di bawah koperasi yang sudah ada.
+ * Setiap pendaftaran diperiksa terhadap database nasional, karena organisasi dan wilayah
+ * tersimpan di sana:
+ * - Organisasi harus ada, bertipe sesuai (induk atau unit), dan berada di provinsi yang sama.
+ * - Unit harus berada di bawah koperasi induk yang sudah terdaftar, dan desanya harus ada.
+ * - Satu organisasi hanya boleh terdaftar sekali.
  */
 class RegionalCooperativeService
 {
+    private const NATIONAL = 'kopdes_national';
+
     public function tambahKoperasi(string $connection, string $organizationId, string $nama, string $kodeProvinsi): string
     {
         $db = DB::connection($connection);
@@ -25,6 +29,8 @@ class RegionalCooperativeService
         if ($db->table('cooperatives')->where('organization_id', $organizationId)->exists()) {
             throw new InvalidArgumentException('Organisasi ini sudah terdaftar sebagai koperasi.');
         }
+
+        $this->pastikanOrganisasiNasional($organizationId, 'kopdes_induk', $kodeProvinsi, null);
 
         $id = (string) Str::uuid();
 
@@ -45,12 +51,20 @@ class RegionalCooperativeService
     {
         $db = DB::connection($connection);
 
-        if (! $db->table('cooperatives')->where('id', $cooperativeId)->exists()) {
+        $koperasi = $db->table('cooperatives')->where('id', $cooperativeId)->first();
+
+        if ($koperasi === null) {
             throw new InvalidArgumentException('Koperasi induk tidak ditemukan.');
         }
 
         if ($db->table('cooperative_units')->where('organization_id', $organizationId)->exists()) {
             throw new InvalidArgumentException('Organisasi ini sudah terdaftar sebagai unit.');
+        }
+
+        $this->pastikanOrganisasiNasional($organizationId, 'kopdes_unit', $koperasi->province_code, $koperasi->organization_id);
+
+        if (! DB::connection(self::NATIONAL)->table('villages')->where('code', $kodeDesa)->exists()) {
+            throw new InvalidArgumentException("Desa/kelurahan dengan kode {$kodeDesa} tidak ditemukan.");
         }
 
         $id = (string) Str::uuid();
@@ -67,5 +81,29 @@ class RegionalCooperativeService
         ]);
 
         return $id;
+    }
+
+    /**
+     * Memastikan organisasi ada di database nasional dengan tipe, provinsi, dan induk yang sesuai.
+     */
+    private function pastikanOrganisasiNasional(string $organizationId, string $tipe, string $kodeProvinsi, ?string $indukId): void
+    {
+        $organisasi = DB::connection(self::NATIONAL)->table('organizations')->where('id', $organizationId)->first();
+
+        if ($organisasi === null) {
+            throw new InvalidArgumentException('Organisasi tidak ditemukan di database nasional.');
+        }
+
+        if ($organisasi->type !== $tipe) {
+            throw new InvalidArgumentException("Organisasi harus bertipe {$tipe}, bukan {$organisasi->type}.");
+        }
+
+        if ($organisasi->province_code !== $kodeProvinsi) {
+            throw new InvalidArgumentException('Organisasi berada di provinsi yang berbeda dengan koperasi induk.');
+        }
+
+        if ($indukId !== null && $organisasi->parent_id !== $indukId) {
+            throw new InvalidArgumentException('Unit tidak berada di bawah koperasi induk yang dipilih.');
+        }
     }
 }
