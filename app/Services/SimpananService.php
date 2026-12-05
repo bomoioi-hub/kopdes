@@ -24,7 +24,14 @@ class SimpananService
 {
     private const JENIS_TERTULIS = ['simpanan_pokok', 'simpanan_wajib', 'simpanan_sukarela'];
 
-    public function __construct(private AnggotaService $anggota, private AccessChecker $access)
+    /** Akun jurnal untuk setiap jenis simpanan. Simpanan sukarela dicatat sebagai kewajiban, karena bisa ditarik kapan saja. */
+    private const AKUN = [
+        'simpanan_pokok' => '3-1000',
+        'simpanan_wajib' => '3-2000',
+        'simpanan_sukarela' => '2-2000',
+    ];
+
+    public function __construct(private AnggotaService $anggota, private AccessChecker $access, private JurnalService $jurnal)
     {
     }
 
@@ -48,7 +55,7 @@ class SimpananService
 
         $db = DB::connection($connection);
 
-        return $db->transaction(function () use ($db, $cooperativeId, $anggotaId, $jenis, $arah, $jumlah, $referensi, $pengguna) {
+        return $db->transaction(function () use ($db, $connection, $cooperativeId, $anggotaId, $jenis, $arah, $jumlah, $referensi, $pengguna) {
             $anggota = $this->anggota->kunciAnggota($db, $cooperativeId, $anggotaId);
             $this->anggota->periksaIzin($pengguna, $db, $anggota);
 
@@ -75,6 +82,14 @@ class SimpananService
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+
+            // Setoran menambah kas dan kewajiban/modal anggota. Penarikan membalik keduanya.
+            $akunSimpanan = self::AKUN[$jenis];
+            $baris = $nilai > 0
+                ? [['akun' => '1-1000', 'debit' => $jumlah], ['akun' => $akunSimpanan, 'kredit' => $jumlah]]
+                : [['akun' => $akunSimpanan, 'debit' => $jumlah], ['akun' => '1-1000', 'kredit' => $jumlah]];
+
+            $this->jurnal->catat($connection, $cooperativeId, "Simpanan {$jenis} ({$arah})", "SIMPANAN:{$id}", $baris);
 
             return $id;
         });

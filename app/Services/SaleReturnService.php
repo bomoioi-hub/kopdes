@@ -22,7 +22,7 @@ use InvalidArgumentException;
  */
 class SaleReturnService
 {
-    public function __construct(private AccessChecker $access, private StockService $stok)
+    public function __construct(private AccessChecker $access, private StockService $stok, private JurnalService $jurnal)
     {
     }
 
@@ -118,6 +118,7 @@ class SaleReturnService
                 'product_id' => $info['product_id'],
                 'quantity' => $jumlah,
                 'refund_amount' => round($jumlah * (float) $info['unit_price'] * $rasio, 2),
+                'hpp_balik' => round($jumlah * (float) $info['unit_cost'], 2),
             ];
         }
 
@@ -159,6 +160,25 @@ class SaleReturnService
             ]);
 
             $this->stok->catat($connection, $cooperativeId, $penjualan->warehouse_id, $r['product_id'], $r['quantity'], 'masuk', "RETUR:{$idRetur}");
+        }
+
+        // Jurnal pembalik: pendapatan dan kas berkurang sebesar uang yang dikembalikan,
+        // dan barang yang kembali ke stok dikembalikan ke persediaan dengan HPP-nya.
+        $hppBalik = round(array_sum(array_column($rincian, 'hpp_balik')), 2);
+        $barangJurnal = [];
+
+        if ($totalRefund > 0) {
+            $barangJurnal[] = ['akun' => '4-1000', 'debit' => $totalRefund];
+            $barangJurnal[] = ['akun' => '1-1000', 'kredit' => $totalRefund];
+        }
+
+        if ($hppBalik > 0) {
+            $barangJurnal[] = ['akun' => '1-2000', 'debit' => $hppBalik];
+            $barangJurnal[] = ['akun' => '5-1000', 'kredit' => $hppBalik];
+        }
+
+        if ($barangJurnal !== []) {
+            $this->jurnal->catat($connection, $cooperativeId, 'Retur penjualan', "RETUR:{$idRetur}", $barangJurnal);
         }
 
         $sisaSetelah = 0.0;
@@ -205,6 +225,7 @@ class SaleReturnService
             $hasil[(int) $item->id] = [
                 'product_id' => $item->product_id,
                 'unit_price' => (string) $item->unit_price,
+                'unit_cost' => (string) $item->unit_cost,
                 'sisa' => round((float) $item->quantity - $sudahDiretur, 3),
             ];
         }
