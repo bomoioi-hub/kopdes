@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
+use Tests\Support\MenyiapkanDatabaseNasional;
 
 /**
  * Memastikan skema database nasional terbentuk dengan benar.
@@ -16,24 +17,13 @@ class NationalSchemaTest extends TestCase
 {
     private const CONNECTION = 'kopdes_national';
 
+    use MenyiapkanDatabaseNasional;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        config(['database.connections.kopdes_national' => [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'prefix' => '',
-            'foreign_key_constraints' => true,
-        ]]);
-
-        DB::purge(self::CONNECTION);
-
-        $this->artisan('migrate', [
-            '--database' => self::CONNECTION,
-            '--path' => 'database/migrations/national',
-            '--realpath' => false,
-        ])->assertSuccessful();
+        $this->siapkanDatabaseNasional();
     }
 
     public function test_semua_tabel_nasional_terbentuk(): void

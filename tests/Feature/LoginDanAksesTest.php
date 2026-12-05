@@ -7,6 +7,7 @@ use App\Services\AccessChecker;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
+use Tests\Support\MenyiapkanDatabaseNasional;
 
 /**
  * Menguji login dan pemeriksaan hak akses. Database nasional memakai SQLite dalam memori.
@@ -15,23 +16,13 @@ class LoginDanAksesTest extends TestCase
 {
     private const NATIONAL = 'kopdes_national';
 
+    use MenyiapkanDatabaseNasional;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        config(['database.connections.kopdes_national' => [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-            'prefix' => '',
-            'foreign_key_constraints' => true,
-        ]]);
-
-        DB::purge(self::NATIONAL);
-
-        $this->artisan('migrate', [
-            '--database' => self::NATIONAL,
-            '--path' => 'database/migrations/national',
-        ])->assertSuccessful();
+        $this->siapkanDatabaseNasional();
     }
 
     private function buatPengguna(string $email, string $status = 'aktif'): User
