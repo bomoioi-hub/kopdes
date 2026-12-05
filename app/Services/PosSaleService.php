@@ -108,6 +108,7 @@ class PosSaleService
                     'id' => $id,
                     'cooperative_id' => $cooperativeId,
                     'cooperative_unit_id' => $unitId,
+                    'warehouse_id' => $warehouseId,
                     'cashier_user_id' => $kasir->id,
                     'idempotency_key' => $kunciIdempotensi,
                     'subtotal' => $subtotal,
