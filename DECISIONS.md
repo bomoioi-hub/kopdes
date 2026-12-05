@@ -102,3 +102,7 @@ Diskon hanya boleh diberikan oleh pemegang izin penjualan.diskon, yaitu manajer 
 ## 2026-12-05 (pembayaran non-tunai offline)
 
 Penjualan offline sekarang menerima transfer dan QRIS selain tunai. Penjualan non-tunai dicatat lunas pas tanpa uang kembalian, dan wajib menyebut penyedia (nama bank atau penyedia QRIS), mengikuti aturan yang sudah berlaku di pusat. Metode dan penyedia disimpan di penjualan lokal, dikirim ke pusat sebagai pembayaran yang sama saat sinkronisasi, dan dibawa dalam paket transfer agar penerapan di pusat mencatat metode yang benar. Penjualan lama tanpa metode dianggap tunai.
+
+## 2026-12-05 (pengecekan data ganda dan rekonsiliasi)
+
+Kunci idempotensi di pusat sebelumnya hanya dicek per koperasi. Jika dua unit dalam satu koperasi memakai kunci yang sama, penjualan kedua diabaikan diam-diam dan dianggap sudah tercatat. Sekarang kunci yang sama hanya boleh dipakai ulang oleh unit yang sama, yaitu untuk pengiriman ulang. Jika kunci itu milik unit lain, penjualan ditolak dengan pesan yang jelas dan tetap tertunda untuk ditinjau. Rekonsiliasi lokal membandingkan penjualan unit dengan pusat berdasarkan kunci dan membedakan cocok, total berbeda, belum terkirim, hilang di pusat, dan hanya di pusat. Pembandingan hanya membaca data. Koneksi yang putus di tengah pengiriman meninggalkan penjualan yang belum sampai sebagai tertunda dengan alasannya, dan pengiriman ulang tidak menggandakan penjualan yang sudah masuk.

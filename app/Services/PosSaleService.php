@@ -76,7 +76,7 @@ class PosSaleService
         }
 
         // Kiriman ulang dengan kunci yang sama cukup mengembalikan penjualan yang sudah ada.
-        $sudahAda = $this->cariPenjualan($db, $cooperativeId, $kunciIdempotensi);
+        $sudahAda = $this->cariPenjualan($db, $cooperativeId, $unitId, $kunciIdempotensi);
 
         if ($sudahAda !== null) {
             return $sudahAda;
@@ -139,7 +139,7 @@ class PosSaleService
                 }
             } catch (QueryException $e) {
                 // Kiriman bersamaan dengan kunci yang sama: ambil yang sudah tersimpan.
-                $sudahAda = $this->cariPenjualan($db, $cooperativeId, $kunciIdempotensi);
+                $sudahAda = $this->cariPenjualan($db, $cooperativeId, $unitId, $kunciIdempotensi);
 
                 if ($sudahAda !== null) {
                     return $sudahAda;
@@ -201,12 +201,26 @@ class PosSaleService
         });
     }
 
-    private function cariPenjualan($db, string $cooperativeId, string $kunci): ?string
+    /**
+     * Kunci idempotensi hanya boleh dipakai ulang oleh unit yang sama (pengiriman ulang). Jika kunci yang sama
+     * ternyata milik unit lain, penjualan itu ditolak dengan jelas, bukan diabaikan diam-diam.
+     */
+    private function cariPenjualan($db, string $cooperativeId, string $unitId, string $kunci): ?string
     {
-        return $db->table('sales')
+        $penjualan = $db->table('sales')
             ->where('cooperative_id', $cooperativeId)
             ->where('idempotency_key', $kunci)
-            ->value('id');
+            ->first(['id', 'cooperative_unit_id']);
+
+        if ($penjualan === null) {
+            return null;
+        }
+
+        if ((string) $penjualan->cooperative_unit_id !== $unitId) {
+            throw new InvalidArgumentException('Kunci penjualan ini sudah dipakai oleh unit lain. Penjualan tidak dicatat dan perlu ditinjau.');
+        }
+
+        return (string) $penjualan->id;
     }
 
     /**
