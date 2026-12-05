@@ -36,6 +36,7 @@ class KasirLokalController extends Controller
     public function index(Request $request): View
     {
         $organisasi = $this->organisasiUnit($request);
+        $bisaDiskon = $this->access->can($request->user(), 'penjualan.diskon', 'organization', $organisasi);
 
         $produk = DB::connection('kopdes_local')->table('local_products')
             ->orderBy('name')
@@ -51,6 +52,7 @@ class KasirLokalController extends Controller
             'produk' => $produk,
             'kunci' => (string) Str::uuid(),
             'organisasi' => $organisasi,
+            'bisaDiskon' => $bisaDiskon,
             'tertunda' => DB::connection('kopdes_local')->table('local_sales')->whereNull('synced_at')->count(),
             'galat' => DB::connection('kopdes_local')->table('local_sales')->whereNull('synced_at')->whereNotNull('sync_error')->orderByDesc('created_at')->value('sync_error'),
         ]);
@@ -58,12 +60,14 @@ class KasirLokalController extends Controller
 
     public function jual(Request $request): RedirectResponse
     {
-        $this->organisasiUnit($request);
+        $organisasi = $this->organisasiUnit($request);
 
         $data = $request->validate([
             'jumlah' => ['array'],
             'jumlah.*' => ['nullable', 'numeric', 'min:0'],
             'tunai' => ['required', 'numeric', 'min:0'],
+            'diskon' => ['nullable', 'numeric', 'min:0'],
+            'alasan_diskon' => ['nullable', 'string', 'max:255'],
             'kunci' => ['required', 'string', 'max:64'],
         ]);
 
@@ -76,7 +80,15 @@ class KasirLokalController extends Controller
         }
 
         try {
-            $id = $this->pos->jual($request->user()->id, $data['kunci'], $barang, (float) $data['tunai']);
+            $id = $this->pos->jual(
+                $request->user()->id,
+                $data['kunci'],
+                $barang,
+                (float) $data['tunai'],
+                (float) ($data['diskon'] ?? 0),
+                $data['alasan_diskon'] ?? null,
+                $organisasi
+            );
         } catch (InvalidArgumentException $e) {
             return back()->withInput()->withErrors(['jual' => $e->getMessage()]);
         }

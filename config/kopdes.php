@@ -17,6 +17,12 @@
 
 return [
 
+    // Diskon penjualan. Hanya pemegang izin penjualan.diskon (manajer unit) yang boleh memberinya, dengan batas
+    // persentase dari subtotal dan alasan wajib diisi. Setiap pemberian dicatat di log_diskon.
+    'penjualan' => [
+        'diskon_maks_persen' => 50,
+    ],
+
     // Jadwal rotasi kunci manajer. Kunci yang sudah melewati masa berlaku ditandai jatuh tempo, tetapi tidak
     // dicabut otomatis. Penggantian tetap dilakukan lewat serah terima fisik.
     'kunci' => [
@@ -52,7 +58,7 @@ return [
         'admin_unit' => [
             'label' => 'Admin Unit Desa/Kelurahan',
             'scope' => 'organization',
-            'permissions' => ['penjualan.buat', 'penjualan.retur', 'stok.ajukan_kenaikan_jatah', 'stok.opname', 'stok.terima', 'anggota.kelola', 'simpanan.catat'],
+            'permissions' => ['penjualan.buat', 'penjualan.diskon', 'penjualan.retur', 'stok.ajukan_kenaikan_jatah', 'stok.opname', 'stok.terima', 'anggota.kelola', 'simpanan.catat'],
             'can_assign' => [],
         ],
 

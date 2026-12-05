@@ -190,6 +190,8 @@ class TransferPaketService
                     'cashier_user_id' => (int) $jual->cashier_user_id,
                     'total' => (float) $jual->total,
                     'paid' => (float) $jual->paid,
+                    'discount' => (float) $jual->discount,
+                    'alasan_diskon' => $jual->alasan_diskon,
                     'change_amount' => (float) $jual->change_amount,
                     'created_at' => (string) $jual->created_at,
                     'items' => $barang,

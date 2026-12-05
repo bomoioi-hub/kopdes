@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\User;
+use App\Services\PosSaleService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -35,11 +37,11 @@ class LocalPosService
     /**
      * @param  array<int, array{product_id: string, quantity: float|int}>  $barang
      */
-    public function jual(int $kasirId, string $kunciIdempotensi, array $barang, float $tunai): string
+    public function jual(int $kasirId, string $kunciIdempotensi, array $barang, float $tunai, float $diskon = 0.0, ?string $alasanDiskon = null, ?string $organisasi = null): string
     {
         $db = DB::connection(self::LOCAL_CONNECTION);
 
-        return $db->transaction(function () use ($db, $kasirId, $kunciIdempotensi, $barang, $tunai) {
+        return $db->transaction(function () use ($db, $kasirId, $kunciIdempotensi, $barang, $tunai, $diskon, $alasanDiskon, $organisasi) {
             $ada = $db->table('local_sales')->where('idempotency_key', $kunciIdempotensi)->value('id');
 
             if ($ada !== null) {
@@ -87,7 +89,27 @@ class LocalPosService
 
             $subtotal = round($subtotal, 2);
 
-            if ($tunai + 0.005 < $subtotal) {
+            if ($diskon > 0) {
+                if ($organisasi === null) {
+                    throw new InvalidArgumentException('Organisasi unit diperlukan untuk memberi diskon.');
+                }
+
+                if ($diskon > $subtotal) {
+                    throw new InvalidArgumentException('Diskon tidak boleh melebihi subtotal.');
+                }
+
+                $pemberi = User::on('kopdes_national')->find($kasirId);
+
+                if ($pemberi === null) {
+                    throw new InvalidArgumentException('Akun kasir tidak dikenal.');
+                }
+
+                app(PosSaleService::class)->periksaDiskon($pemberi, $organisasi, $diskon, $subtotal, $alasanDiskon);
+            }
+
+            $total = round($subtotal - $diskon, 2);
+
+            if ($tunai + 0.005 < $total) {
                 throw new InvalidArgumentException('Uang tunai kurang dari total penjualan.');
             }
 
@@ -114,9 +136,11 @@ class LocalPosService
                 'idempotency_key' => $kunciIdempotensi,
                 'cashier_user_id' => $kasirId,
                 'subtotal' => $subtotal,
-                'total' => $subtotal,
+                'discount' => round($diskon, 2),
+                'alasan_diskon' => $diskon > 0 ? trim((string) $alasanDiskon) : null,
+                'total' => $total,
                 'paid' => round($tunai, 2),
-                'change_amount' => round($tunai - $subtotal, 2),
+                'change_amount' => round($tunai - $total, 2),
                 'synced_at' => null,
                 'created_at' => $now,
                 'updated_at' => $now,
