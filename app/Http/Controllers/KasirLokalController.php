@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\AccessChecker;
 use App\Services\LocalPosService;
 use App\Services\LocalSnapshotService;
+use App\Services\LocalSyncService;
 use App\Services\RegionalDatabaseManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,7 @@ class KasirLokalController extends Controller
     public function __construct(
         private LocalPosService $pos,
         private LocalSnapshotService $snapshot,
+        private LocalSyncService $sinkron,
         private RegionalDatabaseManager $regional,
         private AccessChecker $access,
     ) {
@@ -49,6 +51,8 @@ class KasirLokalController extends Controller
             'produk' => $produk,
             'kunci' => (string) Str::uuid(),
             'organisasi' => $organisasi,
+            'tertunda' => DB::connection('kopdes_local')->table('local_sales')->whereNull('synced_at')->count(),
+            'galat' => DB::connection('kopdes_local')->table('local_sales')->whereNull('synced_at')->whereNotNull('sync_error')->orderByDesc('created_at')->value('sync_error'),
         ]);
     }
 
@@ -104,6 +108,33 @@ class KasirLokalController extends Controller
 
         return redirect()->route('lokal.kasir')
             ->with('sukses', "Data diperbarui: {$hasil['produk']} produk dan {$hasil['jatah']} jatah.");
+    }
+
+    public function sinkron(Request $request): RedirectResponse
+    {
+        $organisasi = $this->organisasiUnit($request);
+
+        $provinsi = DB::connection('kopdes_national')->table('organizations')->where('id', $organisasi)->value('province_code');
+
+        try {
+            $koneksi = $this->regional->connectionFor($provinsi);
+        } catch (Throwable $e) {
+            Log::warning('Sinkron penjualan: database regional tidak dapat dihubungi.', ['error' => $e->getMessage()]);
+
+            return back()->withErrors(['sinkron' => 'Database regional tidak dapat dihubungi. Penjualan tetap tertunda.']);
+        }
+
+        $unit = DB::connection($koneksi)->table('cooperative_units')->where('organization_id', $organisasi)->first(['id', 'cooperative_id']);
+        $gudang = $unit === null ? null : DB::connection($koneksi)->table('warehouses')->where('cooperative_unit_id', $unit->id)->value('id');
+
+        if ($unit === null || $gudang === null) {
+            return back()->withErrors(['sinkron' => 'Unit atau gudang unit belum terdaftar di database regional.']);
+        }
+
+        $hasil = $this->sinkron->kirimTertunda($koneksi, $unit->cooperative_id, $unit->id, $gudang);
+
+        return redirect()->route('lokal.kasir')
+            ->with('sukses', "Sinkronisasi selesai: {$hasil['terkirim']} terkirim, {$hasil['tertunda']} masih tertunda.");
     }
 
     /**
