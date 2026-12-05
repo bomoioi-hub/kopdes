@@ -59,3 +59,7 @@ Admin koperasi induk yang memiliki izin peran.tetapkan atas organisasi manajer d
 ## 2026-12-05 (serah terima kunci saat manajer diganti)
 
 Manajer yang mundur wajib mengembalikan kunci kepada koperasi pusat sebelum mundur. Pengganti hanya menerima kunci baru dari koperasi pusat setelah kunci manajer lama dicabut. Penggantian dilakukan melalui satu alur yang mencabut kunci lama, mencatat waktu pengembalian di manajer_serah_terima, lalu menerbitkan kunci untuk pengganti dalam satu transaksi. Pengganti yang sudah memiliki kunci aktif ditolak, dan manajer lama yang tidak memiliki kunci aktif juga ditolak. Pengembalian fisik kunci dicatat oleh pusat ketika alur ini dijalankan, sehingga pencatatan bergantung pada kejujuran pusat sendiri.
+
+## 2026-12-05 (sinkronisasi otomatis)
+
+Penjualan offline dikirim otomatis setiap 15 menit oleh perintah kopdes:sinkron-tertunda. Node hanya menjalankan perintah ini jika variabel KOPDES_UNIT_ORGANIZATION_ID sudah diisi. Jika database regional belum bisa dihubungi, perintah hanya mencatat peringatan dan dicoba lagi pada jadwal berikutnya. Penjualan yang harganya berubah atau stoknya tidak cukup tetap tertunda dan alasannya dicatat.
