@@ -18,7 +18,9 @@ Koperasi pusat (induk) tidak dapat mengubah atau membatalkan stok unit, baik saa
 
 ## 2026-12-05: Batas kenaikan jatah stok unit ditentukan koperasi pusat
 
-Koperasi desa atau kelurahan (unit) boleh menaikkan jatahnya sendiri, tetapi hanya sampai batas tertentu. Batas itu ditentukan oleh koperasi pusat berdasarkan laporan yang sudah diterima pusat sebelumnya. Batas ini adalah pembatas kenaikan, bukan perubahan stok. Jadi koperasi pusat tetap tidak mengubah stok unit, sesuai keputusan sebelumnya, dan hanya menentukan sampai di mana unit boleh menaikkan jatahnya.
+Koperasi desa atau kelurahan (unit) boleh menaikkan jatahnya sendiri, tetapi hanya sampai batas tertentu. Batas itu ditentukan oleh koperasi pusat berdasarkan laporan yang sudah diterima pusat sebelumnya.
+
+Setiap kenaikan jatah, baik saat online maupun offline, harus diajukan terlebih dahulu. Kenaikan baru berlaku setelah atasannya menyetujui atau menolak pengajuan tersebut. Dalam pengaturan ini, koperasi pusat tetap tidak mengubah stok langsung, tetapi keputusannya menentukan apakah kenaikan jatah unit berlaku atau tidak.
 
 ## 2026-12-05: Tabel users di regional berisi salinan sebagian
 
