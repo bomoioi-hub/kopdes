@@ -105,7 +105,7 @@ class PenerapanPaketService
             $kasir,
             $jual['idempotency_key'],
             $barang,
-            [['method' => 'tunai', 'amount' => (float) $jual['total']]],
+            [['method' => $jual['payment_method'] ?? 'tunai', 'amount' => (float) $jual['total'], 'provider' => $jual['payment_provider'] ?? null]],
             diskon: (float) ($jual['discount'] ?? 0),
             pajakPersen: (float) ($jual['tax_persen'] ?? 0),
             waktuTransaksi: $jual['created_at'] ?? null,

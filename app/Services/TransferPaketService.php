@@ -192,6 +192,8 @@ class TransferPaketService
                     'paid' => (float) $jual->paid,
                     'discount' => (float) $jual->discount,
                     'tax_persen' => (float) $jual->tax_persen,
+                    'payment_method' => $jual->metode_bayar ?: 'tunai',
+                    'payment_provider' => $jual->penyedia_bayar,
                     'alasan_diskon' => $jual->alasan_diskon,
                     'change_amount' => (float) $jual->change_amount,
                     'created_at' => (string) $jual->created_at,

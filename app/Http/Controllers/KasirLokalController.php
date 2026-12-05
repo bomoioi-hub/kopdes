@@ -65,7 +65,9 @@ class KasirLokalController extends Controller
         $data = $request->validate([
             'jumlah' => ['array'],
             'jumlah.*' => ['nullable', 'numeric', 'min:0'],
-            'tunai' => ['required', 'numeric', 'min:0'],
+            'metode' => ['nullable', 'in:tunai,transfer,qris'],
+            'penyedia' => ['nullable', 'string', 'max:100'],
+            'tunai' => ['nullable', 'numeric', 'min:0'],
             'diskon' => ['nullable', 'numeric', 'min:0'],
             'alasan_diskon' => ['nullable', 'string', 'max:255'],
             'kunci' => ['required', 'string', 'max:64'],
@@ -84,10 +86,12 @@ class KasirLokalController extends Controller
                 $request->user()->id,
                 $data['kunci'],
                 $barang,
-                (float) $data['tunai'],
+                (float) ($data['tunai'] ?? 0),
                 (float) ($data['diskon'] ?? 0),
                 $data['alasan_diskon'] ?? null,
-                $organisasi
+                $organisasi,
+                $data['metode'] ?? 'tunai',
+                $data['penyedia'] ?? null
             );
         } catch (InvalidArgumentException $e) {
             return back()->withInput()->withErrors(['jual' => $e->getMessage()]);

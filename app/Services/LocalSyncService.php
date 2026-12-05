@@ -91,7 +91,7 @@ class LocalSyncService
             $kasir,
             $jual->idempotency_key,
             $barang,
-            [['method' => 'tunai', 'amount' => (float) $jual->total]],
+            [['method' => $jual->metode_bayar ?: 'tunai', 'amount' => (float) $jual->total, 'provider' => $jual->penyedia_bayar]],
             diskon: (float) $jual->discount,
             pajakPersen: (float) $jual->tax_persen,
             waktuTransaksi: (string) $jual->created_at,
