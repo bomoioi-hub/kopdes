@@ -36,6 +36,12 @@ Operasi kunci, pembatalan penjualan, perubahan jatah stok, dan penambahan anggot
 
 Setiap endpoint diuji dengan token yang sah, token tanpa izin, token yang sudah dicabut, dan token dari organisasi lain. Permintaan tulis juga diuji dengan kunci idempotensi yang sama dua kali untuk memastikan tidak ada data ganda.
 
-## Pertanyaan yang perlu dijawab sebelum pengerjaan
+## Keputusan awal
+
+Pengguna aplikasi terhubung adalah pengurus pusat yang ditunjuk. Karena itu, token hanya membuka data organisasi induk tempat pengurus itu ditunjuk beserta unit-unit di bawahnya, dan tahap 1 tidak membuka layar atau data kasir. Pengurus pusat bekerja secara daring, sehingga aplikasi ini tidak memerlukan penyimpanan lokal dan tidak memakai alur sinkronisasi offline. Tahap 2 yang menulis data penjualan kemungkinan tidak diperlukan untuk pengguna ini, dan akan diputuskan ulang bila ada kebutuhan.
+
+## Pertanyaan yang masih terbuka
+
+Berapa lama token berlaku sebelum perlu diperpanjang, dan apakah pengurus pusat yang berganti perlu token baru sementara token lama dicabut.
 
 Pertama, apakah aplikasi terpisah itu akan dipakai oleh kasir di unit, oleh pengurus di pusat, atau keduanya, karena jawabannya menentukan organisasi mana yang perlu dibuka. Kedua, apakah aplikasi itu perlu bekerja saat offline, karena jika ya, ia harus menyimpan data sendiri dan memakai alur sinkronisasi yang sudah ada. Ketiga, berapa lama token sebaiknya berlaku, dan apakah perlu proses perpanjangan.
