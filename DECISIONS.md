@@ -66,3 +66,7 @@ Urutan penggantian manajer diperjelas. Pertama, pemberi harus memiliki izin atas
 ## 2026-12-05 (sinkronisasi otomatis)
 
 Penjualan offline dikirim otomatis setiap 15 menit oleh perintah kopdes:sinkron-tertunda. Node hanya menjalankan perintah ini jika variabel KOPDES_UNIT_ORGANIZATION_ID sudah diisi. Jika database regional belum bisa dihubungi, perintah hanya mencatat peringatan dan dicoba lagi pada jadwal berikutnya. Penjualan yang harganya berubah atau stoknya tidak cukup tetap tertunda dan alasannya dicatat.
+
+## 2026-12-05 (penerapan paket transfer)
+
+Paket transfer yang sudah lolos impor diterapkan menjadi penjualan resmi lewat PenerapanPaketService. Setiap penjualan memakai kunci idempotensi dari paket sehingga penerapan ulang aman. Penjualan yang harga pusatnya berubah atau stoknya tidak cukup tetap tertahan dengan alasan tercatat, dan bisa dicoba lagi setelah masalahnya selesai. Paket ditandai diterapkan hanya jika seluruh penjualannya sudah diterapkan. Keputusan untuk memperlakukan selisih harga sebagai tertahan, bukan ditolak otomatis, mengikuti aturan sinkronisasi penjualan offline.
