@@ -38,7 +38,7 @@ return [
         'admin_kopdes_induk' => [
             'label' => 'Admin Kopdes Induk',
             'scope' => 'organization',
-            'permissions' => ['unit.lihat', 'stok.lihat', 'keuangan.lihat', 'anggota.kelola', 'peran.tetapkan'],
+            'permissions' => ['unit.lihat', 'stok.lihat', 'keuangan.lihat', 'anggota.kelola', 'peran.tetapkan', 'batas.tetapkan', 'stok.setujui_kenaikan_jatah'],
             'can_assign' => ['admin_unit'],
         ],
 
