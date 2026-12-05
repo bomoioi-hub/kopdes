@@ -43,3 +43,7 @@ Autentikasi dua faktor untuk peran yang bisa melihat laporan keuangan dan menutu
 ## 2026-12-05 (pemegang kunci paket transfer)
 
 Setiap manajer kopdes memegang pasangan kunci sendiri. Kunci privat tetap berada di perangkat manajer, sedangkan kunci publik didaftarkan ke tabel manager_public_keys di database nasional. Paket transfer dienkripsi dengan sealed box untuk kunci publik penerima, lalu ciphertext dan id paket ditandatangani dengan Ed25519 oleh pengirim. Impor memverifikasi tanda tangan lebih dulu sebelum membuka isi, dan pengirim harus tetap memiliki izin penjualan di unit tersebut. Kebijakan ini belum mencakup pencabutan kunci, rotasi kunci, dan penyimpanan kunci privat di perangkat. Ketiganya perlu diputuskan sebelum paket dipakai di lapangan.
+
+## 2026-12-05 (revisi): kunci diterbitkan koperasi pusat
+
+Revisi atas keputusan pemegang kunci di atas. Pasangan kunci tidak dibangkitkan oleh manajer sendiri, melainkan diterbitkan oleh koperasi induk. Hanya admin koperasi induk yang memiliki izin peran.tetapkan atas organisasi target yang boleh menerbitkan kunci, dan target harus memiliki peran langsung di organisasi tersebut. Kunci privat dikembalikan sekali kepada pemberi untuk diserahkan kepada manajer, dan tidak disimpan di database nasional. Konsekuensinya, pusat sempat melihat kunci privat saat penerbitan, sehingga tanda tangan membuktikan paket berasal dari kunci yang diterbitkan pusat, bukan verifikasi terpisah atas manajer tertentu. Cara penyerahan kunci privat yang aman kepada manajer dan pencabutan kunci belum diputuskan.

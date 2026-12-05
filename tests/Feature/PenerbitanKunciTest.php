@@ -1,0 +1,97 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Services\KunciManajerService;
+use Database\Seeders\AccessSeeder;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+use Tests\Support\MenyiapkanDataWilayahUji;
+use Tests\Support\MenyiapkanDatabaseNasional;
+use Tests\TestCase;
+
+/**
+ * Menguji penerbitan kunci manajer oleh koperasi induk: siapa yang berwenang, dan bahwa kunci privat
+ * tidak pernah tersimpan di database nasional.
+ */
+class PenerbitanKunciTest extends TestCase
+{
+    use MenyiapkanDatabaseNasional;
+    use MenyiapkanDataWilayahUji;
+
+    private User $induk;
+
+    private int $kasirId;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->siapkanDatabaseNasional();
+        (new AccessSeeder)->run();
+        $this->siapkanDataWilayahDanRegional();
+
+        $idInduk = $this->akunUji('Induk Uji');
+        $this->beriPeranUji($idInduk, 'admin_kopdes_induk', 'organization', self::UJI_INDUK);
+        $this->induk = User::on('kopdes_national')->find($idInduk);
+
+        $this->kasirId = $this->akunUji('Kasir Uji');
+        $this->beriPeranUji($this->kasirId, 'admin_unit', 'organization', self::UJI_UNIT);
+    }
+
+    public function test_admin_induk_menerbitkan_kunci_untuk_manajer_unit_di_bawahnya(): void
+    {
+        $kunci = app(KunciManajerService::class)->terbitkan($this->induk, $this->kasirId, self::UJI_UNIT);
+
+        $this->assertArrayHasKey('sign_secret', $kunci);
+        $this->assertArrayHasKey('box_secret', $kunci);
+
+        $tersimpan = app(KunciManajerService::class)->ambil($this->kasirId);
+        $this->assertSame($kunci['sign_public'], $tersimpan['sign_public']);
+        $this->assertSame($kunci['box_public'], $tersimpan['box_public']);
+    }
+
+    public function test_kunci_privat_tidak_tersimpan_di_database(): void
+    {
+        $kunci = app(KunciManajerService::class)->terbitkan($this->induk, $this->kasirId, self::UJI_UNIT);
+
+        $baris = (array) DB::connection('kopdes_national')->table('manager_public_keys')->where('user_id', $this->kasirId)->first();
+
+        $this->assertNotContains($kunci['sign_secret'], $baris);
+        $this->assertNotContains($kunci['box_secret'], $baris);
+    }
+
+    public function test_manajer_unit_tidak_bisa_menerbitkan_kunci(): void
+    {
+        $idLain = $this->akunUji('Kasir Lain');
+        $this->beriPeranUji($idLain, 'admin_unit', 'organization', self::UJI_UNIT);
+        $manajerUnit = User::on('kopdes_national')->find($this->kasirId);
+
+        $this->expectException(AuthorizationException::class);
+
+        app(KunciManajerService::class)->terbitkan($manajerUnit, $idLain, self::UJI_UNIT);
+    }
+
+    public function test_admin_induk_koperasi_lain_tidak_bisa_menerbitkan_kunci(): void
+    {
+        $idIndukLain = $this->akunUji('Induk Lain');
+        $this->beriPeranUji($idIndukLain, 'admin_kopdes_induk', 'organization', self::UJI_INDUK_LAIN);
+        $indukLain = User::on('kopdes_national')->find($idIndukLain);
+
+        $this->expectException(AuthorizationException::class);
+
+        app(KunciManajerService::class)->terbitkan($indukLain, $this->kasirId, self::UJI_UNIT);
+    }
+
+    public function test_akun_tanpa_peran_di_organisasi_tidak_bisa_diterbitkan_kuncinya(): void
+    {
+        $tanpaPeran = $this->akunUji('Tanpa Peran');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('belum memiliki peran');
+
+        app(KunciManajerService::class)->terbitkan($this->induk, $tanpaPeran, self::UJI_UNIT);
+    }
+}
