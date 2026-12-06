@@ -117,3 +117,6 @@ Cadangan dibuat dengan mariadb-dump yang dialirkan langsung ke berkas gzip, lalu
 ## 2026-12-05 (tahap 8: peta persebaran, ekspor CSV, dan dashboard)
 
 Laporan nasional dan regional kini bisa diunduh sebagai CSV. Isinya hanya angka agregat yang sudah dibaca AnalitikService, sehingga aturan privasi laporan berlaku juga untuk berkas unduhan. Sel teks yang diawali karakter rumus diberi apostrof agar nama koperasi tidak bisa dijalankan sebagai rumus saat dibuka di spreadsheet. Peta persebaran menampilkan koperasi yang sudah memiliki koordinat, dengan nama dan jumlah unit serta anggota aktif, tanpa data anggota. Koordinat diisi lewat perintah kopdes:koordinat-koperasi di server, sama seperti perintah administrasi lainnya, dan dibatasi pada rentang bumi yang valid. Dashboard tetap berupa menu dan halaman laporan yang sudah ada, tanpa widget baru.
+## 2026-12-06 (skenario wajib: stok tidak negatif)
+
+Stok negatif akibat transaksi bersamaan dicegah dengan mengunci baris gudang (FOR UPDATE) sebelum saldo diperiksa dan pergerakan dicatat. Tes StokBersamaanTest membuktikan dua hal yang bisa diuji dalam satu proses: kunci dipasang sebelum insert, dan pengeluaran melebihi saldo ditolak tanpa meninggalkan saldo negatif. Uji bersamaan sungguhan dari dua proses terpisah belum dilakukan dan memerlukan server dengan beban nyata.
