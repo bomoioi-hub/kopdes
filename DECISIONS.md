@@ -106,3 +106,21 @@ Penjualan offline sekarang menerima transfer dan QRIS selain tunai. Penjualan no
 ## 2026-12-05 (pengecekan data ganda dan rekonsiliasi)
 
 Kunci idempotensi di pusat sebelumnya hanya dicek per koperasi. Jika dua unit dalam satu koperasi memakai kunci yang sama, penjualan kedua diabaikan diam-diam dan dianggap sudah tercatat. Sekarang kunci yang sama hanya boleh dipakai ulang oleh unit yang sama, yaitu untuk pengiriman ulang. Jika kunci itu milik unit lain, penjualan ditolak dengan pesan yang jelas dan tetap tertunda untuk ditinjau. Rekonsiliasi lokal membandingkan penjualan unit dengan pusat berdasarkan kunci dan membedakan cocok, total berbeda, belum terkirim, hilang di pusat, dan hanya di pusat. Pembandingan hanya membaca data. Koneksi yang putus di tengah pengiriman meninggalkan penjualan yang belum sampai sebagai tertunda dengan alasannya, dan pengiriman ulang tidak menggandakan penjualan yang sudah masuk.
+
+## 2026-12-05 (tahap 9: keamanan lanjutan)
+
+Pembatasan login dipasang per akun di samping per alamat, karena pembatasan per alamat saja bisa dilewati dengan banyak alamat. Tindakan sensitif dicatat di tabel audit_log yang hanya ditambah, tanpa kata sandi atau token asli dalam rinciannya. Kebijakan kata sandi diterapkan lewat perintah kopdes:atur-sandi di server, dan tidak diterapkan saat masuk, sehingga akun lama tidak terkunci keluar. Pencabutan token dan kunci dari terminal belum mencantumkan pelaku, dan ini dicatat sebagai sisa di AUDIT_KEAMANAN.md.
+
+## 2026-12-06 (cadangan harian dan panduan pemulihan)
+
+Cadangan dibuat dengan mariadb-dump yang dialirkan langsung ke berkas gzip, lalu dicatat dengan SHA-256 di manifest.json. Cadangan yang gagal dihapus seluruhnya, supaya folder yang ada selalu berarti cadangan lengkap. Kredensial dibaca dari konfigurasi koneksi dan dikirim lewat variabel lingkungan, bukan argumen perintah. Pemulihan tidak diotomatiskan, karena penimpaan database produksi harus dilakukan admin secara sadar; panduannya ada di docs/PEMULIHAN.md. Pelaku pada perintah token dicatat lewat opsi --oleh, sehingga pencabutan dari terminal kini tercatat atas nama admin.
+## 2026-12-05 (tahap 8: peta persebaran, ekspor CSV, dan dashboard)
+
+Laporan nasional dan regional kini bisa diunduh sebagai CSV. Isinya hanya angka agregat yang sudah dibaca AnalitikService, sehingga aturan privasi laporan berlaku juga untuk berkas unduhan. Sel teks yang diawali karakter rumus diberi apostrof agar nama koperasi tidak bisa dijalankan sebagai rumus saat dibuka di spreadsheet. Peta persebaran menampilkan koperasi yang sudah memiliki koordinat, dengan nama dan jumlah unit serta anggota aktif, tanpa data anggota. Koordinat diisi lewat perintah kopdes:koordinat-koperasi di server, sama seperti perintah administrasi lainnya, dan dibatasi pada rentang bumi yang valid. Dashboard tetap berupa menu dan halaman laporan yang sudah ada, tanpa widget baru.
+## 2026-12-06 (skenario wajib: stok tidak negatif)
+
+Stok negatif akibat transaksi bersamaan dicegah dengan mengunci baris gudang (FOR UPDATE) sebelum saldo diperiksa dan pergerakan dicatat. Tes StokBersamaanTest membuktikan dua hal yang bisa diuji dalam satu proses: kunci dipasang sebelum insert, dan pengeluaran melebihi saldo ditolak tanpa meninggalkan saldo negatif. Uji bersamaan sungguhan dari dua proses terpisah belum dilakukan dan memerlukan server dengan beban nyata.
+
+## 2026-12-06 (persiapan hosting)
+
+Akun uji dihapus dari DatabaseSeeder, karena seeder utama bisa dijalankan di server produksi. Admin nasional pertama dibuat dengan kopdes:pasang-admin, yang hanya bisa dijalankan selama belum ada admin nasional. Database regional didaftarkan lewat kopdes:daftar-regional dengan kata sandi diminta lewat prompt dan disimpan terenkripsi; pendaftaran dibatalkan jika koneksinya gagal. Migrasi ke semua database dijalankan satu perintah, kopdes:migrasi. Data wilayah diimpor dari berkas CSV dengan kopdes:impor-wilayah. Halaman galat memakai bahasa yang ramah dan tidak membocorkan detail teknis. HTTPS dan proxy dikonfigurasi lewat .env, dan panduan pemasangan ada di docs/DEPLOY.md.

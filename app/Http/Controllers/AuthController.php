@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -21,11 +23,25 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        // Batas per akun: pembatasan per alamat IP saja bisa dilewati dengan banyak alamat. Setelah 10 kegagalan
+        // dalam 15 menit, akun itu ditahan sementara walaupun kata sandi yang dicoba benar.
+        $kunciAkun = 'akun:'.Str::lower($data['email']);
+
+        if (RateLimiter::tooManyAttempts($kunciAkun, 10)) {
+            return back()
+                ->withErrors(['email' => 'Terlalu banyak percobaan untuk akun ini. Coba lagi dalam beberapa menit.'])
+                ->onlyInput('email');
+        }
+
         if (! Auth::attempt($data)) {
+            RateLimiter::hit($kunciAkun, 15 * 60);
+
             return back()
                 ->withErrors(['email' => 'Email atau kata sandi tidak sesuai.'])
                 ->onlyInput('email');
         }
+
+        RateLimiter::clear($kunciAkun);
 
         // Kata sandi benar, tetapi akun nonaktif atau diblokir tidak boleh masuk.
         if (Auth::user()->status !== 'aktif') {

@@ -20,7 +20,7 @@ class ApiTokenService
     /**
      * @return string token asli. Nilai ini hanya ditampilkan sekali dan tidak bisa dipulihkan dari database.
      */
-    public function terbitkan(int $userId, string $nama): string
+    public function terbitkan(int $userId, string $nama, ?int $pelakuId = null): string
     {
         $token = self::AWALAN.bin2hex(random_bytes(32));
 
@@ -32,6 +32,8 @@ class ApiTokenService
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        app(AuditService::class)->catat($pelakuId, 'token_api.terbitkan', 'user', (string) $userId, ['nama' => $nama]);
 
         return $token;
     }
@@ -70,11 +72,17 @@ class ApiTokenService
     /**
      * Mencabut semua token aktif milik satu akun. Dipanggil saat penunjukan pengurus berakhir.
      */
-    public function cabutSemua(int $userId): int
+    public function cabutSemua(int $userId, ?int $pelakuId = null): int
     {
-        return DB::connection(self::KONEKSI)->table('api_tokens')
+        $jumlah = DB::connection(self::KONEKSI)->table('api_tokens')
             ->where('user_id', $userId)
             ->whereNull('revoked_at')
             ->update(['revoked_at' => now(), 'updated_at' => now()]);
+
+        if ($jumlah > 0) {
+            app(AuditService::class)->catat($pelakuId, 'token_api.cabut', 'user', (string) $userId, ['jumlah' => $jumlah]);
+        }
+
+        return $jumlah;
     }
 }

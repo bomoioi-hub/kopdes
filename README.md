@@ -26,7 +26,9 @@ Jatah stok setiap unit ditetapkan oleh koperasi induknya. Ketika sebuah unit sed
 
 ## Status pengerjaan
 
-Repositori ini masih dalam tahap awal. Tahap pertama adalah menyusun dokumen rencana dan fondasi aplikasi. Urutan lengkap tahap-tahapnya ada di file ROADMAP.md, dan keputusan-keputusan desain tercatat di file DECISIONS.md.
+Aplikasi sudah mencakup kasir offline dan sinkronisasi, transfer paket dengan enkripsi, pengelolaan kunci manajer, API baca, diskon dan PPN, pembayaran non-tunai, rekonsiliasi, peta persebaran, ekspor CSV, jejak audit, dan cadangan harian. Urutan tahap-tahapnya ada di ROADMAP.md, dan keputusan-keputusan desain tercatat di DECISIONS.md.
+
+Untuk pemasangan di hosting, ikuti docs/DEPLOY.md. Prosedur cadangan dan pemulihan ada di docs/PEMULIHAN.md, dan catatan keamanan ada di AUDIT_KEAMANAN.md.
 
 ## Catatan
 

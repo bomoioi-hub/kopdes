@@ -42,6 +42,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/laporan/regional', [LaporanController::class, 'regionalDaftar'])->name('laporan.regional');
     Route::get('/laporan/regional/{provinsi}', [LaporanController::class, 'regional'])
         ->whereAlphaNumeric('provinsi')->name('laporan.regional.tampil');
+    Route::get('/laporan/nasional/csv', [LaporanController::class, 'nasionalCsv'])->name('laporan.nasional.csv');
+    Route::get('/laporan/regional/{provinsi}/csv', [LaporanController::class, 'regionalCsv'])->name('laporan.regional.csv');
+    Route::get('/laporan/regional/{provinsi}/peta', [LaporanController::class, 'peta'])->name('laporan.regional.peta');
     Route::get('/laporan/keuangan', [LaporanController::class, 'keuanganDaftar'])->name('laporan.keuangan');
     Route::get('/laporan/keuangan/{organisasi}', [LaporanController::class, 'keuangan'])
         ->whereUuid('organisasi')->name('laporan.keuangan.tampil');

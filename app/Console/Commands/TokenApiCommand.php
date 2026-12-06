@@ -11,16 +11,17 @@ use Illuminate\Console\Command;
  */
 class TokenApiCommand extends Command
 {
-    protected $signature = 'kopdes:token-api {aksi : terbitkan atau cabut} {user : Id akun pengurus} {--nama= : Nama aplikasi untuk token}';
+    protected $signature = 'kopdes:token-api {aksi : terbitkan atau cabut} {user : Id akun pengurus} {--nama= : Nama aplikasi untuk token} {--oleh= : Id akun admin yang menjalankan perintah, dicatat di jejak audit}';
 
     protected $description = 'Menerbitkan atau mencabut token API untuk aplikasi terhubung';
 
     public function handle(ApiTokenService $token): int
     {
         $userId = (int) $this->argument('user');
+        $pelakuId = $this->option('oleh') !== null ? (int) $this->option('oleh') : null;
 
         if ($this->argument('aksi') === 'cabut') {
-            $jumlah = $token->cabutSemua($userId);
+            $jumlah = $token->cabutSemua($userId, $pelakuId);
             $this->info("{$jumlah} token dicabut untuk akun {$userId}.");
 
             return self::SUCCESS;
@@ -33,7 +34,7 @@ class TokenApiCommand extends Command
         }
 
         $nama = (string) ($this->option('nama') ?: 'Aplikasi terhubung');
-        $hasil = $token->terbitkan($userId, $nama);
+        $hasil = $token->terbitkan($userId, $nama, $pelakuId);
 
         $this->line('Token (simpan sekarang, tidak akan ditampilkan lagi):');
         $this->line($hasil);

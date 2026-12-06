@@ -20,17 +20,23 @@ Hasil pemeriksaan pola kode: tidak ada keluaran Blade tanpa escape. Satu-satunya
 
 **Perlindungan mass-assignment sudah benar.** Kolom `status` pada model pengguna tidak bisa diisi lewat input massal. Ini sengaja dibiarkan, supaya status hanya bisa diubah lewat layanan yang punya izin.
 
+## Ditambahkan pada tahap 9
+
+Pembatasan login sekarang juga dipasang per akun. Setelah 10 kegagalan dalam 15 menit untuk satu email, akun itu ditahan sementara dari alamat IP mana pun, sehingga serangan dari banyak alamat tidak lagi lolos. Pembatasan per alamat tetap berlaku.
+
+Tindakan sensitif sekarang tercatat di tabel audit_log: pemberian peran, penerbitan dan pencabutan token API, pencabutan kunci manajer, dan tutup buku. Tabel ini hanya ditambah dan tidak pernah diubah atau dihapus oleh aplikasi. Rincian yang dicatat hanya identitas dan angka, tidak pernah kata sandi, kunci privat, atau token asli. Catatan token dan kunci yang dicabut dari terminal belum mencantumkan pelaku, karena perintah pencabutannya belum meneruskan identitas admin.
+
+Kebijakan kata sandi minimal 12 karakter, memuat huruf dan angka, dan tidak memuat bagian dari email. Kebijakan ini ditegakkan lewat perintah kopdes:atur-sandi di server, karena belum ada alur pengaturan kata sandi di antarmuka. Login tidak memeriksa kebijakan ini, sehingga akun lama tetap bisa masuk sampai kata sandinya diganti.
+
 ## Yang belum diperiksa, dan perlu server
 
 Uji penetrasi terhadap server yang berjalan belum dilakukan. Konfigurasi TLS, header keamanan, dan perilaku di balik proxy hanya bisa dinilai di server sungguhan.
 
-Pembatasan percobaan login saat ini per alamat IP. Serangan dari banyak alamat masih bisa lolos. Pembatasan per akun perlu ditambahkan.
-
 Tidak ada autentikasi dua faktor. Untuk peran yang bisa membuka laporan keuangan dan menutup buku, ini sebaiknya dipertimbangkan.
 
-Belum ada catatan audit untuk tindakan sensitif, seperti perubahan peran, tutup buku, dan penghapusan izin. Setiap perubahan ini perlu jejak siapa yang melakukannya dan kapan.
+Penghapusan izin belum tercatat di audit_log, karena belum ada jalur penghapusan izin yang terpisah dari pemberian peran.
 
-Kebijakan kata sandi belum ditegakkan. Aturan minimal panjang dan kekuatan kata sandi belum ada.
+Kebijakan kata sandi belum ditegakkan untuk akun yang sudah ada sebelum perintah ini dipakai. Alur ganti kata sandi di antarmuka juga belum dibangun.
 
 Rotasi `APP_KEY` belum diatur. Jika kunci berubah, kredensial regional yang sudah terenkripsi tidak bisa didekripsi lagi.
 
