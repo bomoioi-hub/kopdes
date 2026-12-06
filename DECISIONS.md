@@ -120,3 +120,7 @@ Laporan nasional dan regional kini bisa diunduh sebagai CSV. Isinya hanya angka 
 ## 2026-12-06 (skenario wajib: stok tidak negatif)
 
 Stok negatif akibat transaksi bersamaan dicegah dengan mengunci baris gudang (FOR UPDATE) sebelum saldo diperiksa dan pergerakan dicatat. Tes StokBersamaanTest membuktikan dua hal yang bisa diuji dalam satu proses: kunci dipasang sebelum insert, dan pengeluaran melebihi saldo ditolak tanpa meninggalkan saldo negatif. Uji bersamaan sungguhan dari dua proses terpisah belum dilakukan dan memerlukan server dengan beban nyata.
+
+## 2026-12-06 (persiapan hosting)
+
+Akun uji dihapus dari DatabaseSeeder, karena seeder utama bisa dijalankan di server produksi. Admin nasional pertama dibuat dengan kopdes:pasang-admin, yang hanya bisa dijalankan selama belum ada admin nasional. Database regional didaftarkan lewat kopdes:daftar-regional dengan kata sandi diminta lewat prompt dan disimpan terenkripsi; pendaftaran dibatalkan jika koneksinya gagal. Migrasi ke semua database dijalankan satu perintah, kopdes:migrasi. Data wilayah diimpor dari berkas CSV dengan kopdes:impor-wilayah. Halaman galat memakai bahasa yang ramah dan tidak membocorkan detail teknis. HTTPS dan proxy dikonfigurasi lewat .env, dan panduan pemasangan ada di docs/DEPLOY.md.

@@ -15,6 +15,14 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['token.api' => AutentikasiTokenApi::class]);
+
+        // Di hosting yang berada di belakang reverse proxy, daftar alamat proxy dipercaya agar HTTPS dan IP asli
+        // terbaca dengan benar. Kosongkan jika aplikasi langsung diakses tanpa proxy.
+        $proxy = array_filter(array_map('trim', explode(',', (string) env('KOPDES_TRUSTED_PROXIES', ''))));
+
+        if ($proxy !== []) {
+            $middleware->trustProxies(at: $proxy);
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
