@@ -16,6 +16,12 @@
 */
 
 return [
+    'cadangan' => [
+        'folder' => env('KOPDES_CADANGAN_FOLDER', storage_path('app/cadangan')),
+        'simpan_hari' => (int) env('KOPDES_CADANGAN_SIMPAN_HARI', 14),
+        'dump_binary' => env('KOPDES_DUMP_BINARY', 'mariadb-dump'),
+    ],
+
 
     // Diskon penjualan. Hanya pemegang izin penjualan.diskon (manajer unit) yang boleh memberinya, dengan batas
     // persentase dari subtotal dan alasan wajib diisi. Setiap pemberian dicatat di log_diskon.

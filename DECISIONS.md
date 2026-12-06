@@ -110,3 +110,7 @@ Kunci idempotensi di pusat sebelumnya hanya dicek per koperasi. Jika dua unit da
 ## 2026-12-05 (tahap 9: keamanan lanjutan)
 
 Pembatasan login dipasang per akun di samping per alamat, karena pembatasan per alamat saja bisa dilewati dengan banyak alamat. Tindakan sensitif dicatat di tabel audit_log yang hanya ditambah, tanpa kata sandi atau token asli dalam rinciannya. Kebijakan kata sandi diterapkan lewat perintah kopdes:atur-sandi di server, dan tidak diterapkan saat masuk, sehingga akun lama tidak terkunci keluar. Pencabutan token dan kunci dari terminal belum mencantumkan pelaku, dan ini dicatat sebagai sisa di AUDIT_KEAMANAN.md.
+
+## 2026-12-06 (cadangan harian dan panduan pemulihan)
+
+Cadangan dibuat dengan mariadb-dump yang dialirkan langsung ke berkas gzip, lalu dicatat dengan SHA-256 di manifest.json. Cadangan yang gagal dihapus seluruhnya, supaya folder yang ada selalu berarti cadangan lengkap. Kredensial dibaca dari konfigurasi koneksi dan dikirim lewat variabel lingkungan, bukan argumen perintah. Pemulihan tidak diotomatiskan, karena penimpaan database produksi harus dilakukan admin secara sadar; panduannya ada di docs/PEMULIHAN.md. Pelaku pada perintah token dicatat lewat opsi --oleh, sehingga pencabutan dari terminal kini tercatat atas nama admin.
