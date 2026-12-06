@@ -106,3 +106,7 @@ Penjualan offline sekarang menerima transfer dan QRIS selain tunai. Penjualan no
 ## 2026-12-05 (pengecekan data ganda dan rekonsiliasi)
 
 Kunci idempotensi di pusat sebelumnya hanya dicek per koperasi. Jika dua unit dalam satu koperasi memakai kunci yang sama, penjualan kedua diabaikan diam-diam dan dianggap sudah tercatat. Sekarang kunci yang sama hanya boleh dipakai ulang oleh unit yang sama, yaitu untuk pengiriman ulang. Jika kunci itu milik unit lain, penjualan ditolak dengan pesan yang jelas dan tetap tertunda untuk ditinjau. Rekonsiliasi lokal membandingkan penjualan unit dengan pusat berdasarkan kunci dan membedakan cocok, total berbeda, belum terkirim, hilang di pusat, dan hanya di pusat. Pembandingan hanya membaca data. Koneksi yang putus di tengah pengiriman meninggalkan penjualan yang belum sampai sebagai tertunda dengan alasannya, dan pengiriman ulang tidak menggandakan penjualan yang sudah masuk.
+
+## 2026-12-06 (skenario wajib: stok tidak negatif)
+
+Stok negatif akibat transaksi bersamaan dicegah dengan mengunci baris gudang (FOR UPDATE) sebelum saldo diperiksa dan pergerakan dicatat. Tes StokBersamaanTest membuktikan dua hal yang bisa diuji dalam satu proses: kunci dipasang sebelum insert, dan pengeluaran melebihi saldo ditolak tanpa meninggalkan saldo negatif. Uji bersamaan sungguhan dari dua proses terpisah belum dilakukan dan memerlukan server dengan beban nyata.
