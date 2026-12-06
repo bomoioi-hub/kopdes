@@ -3,7 +3,7 @@
 @section('judul', 'Laporan Keuangan')
 
 @section('konten')
-    <h1 class="h4 mb-3">Laporan Keuangan</h1>
+    <h1 class="kp-judul mb-3">Laporan Keuangan</h1>
     <p class="text-muted">Pilih koperasi induk yang laporan keuangannya ingin Anda lihat.</p>
 
     <div class="list-group bg-white">

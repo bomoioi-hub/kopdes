@@ -4,7 +4,7 @@
 
 @section('konten')
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h4 mb-0">Laporan Regional {{ $namaProvinsi ?? $data['provinsi'] }}</h1>
+        <h1 class="kp-judul mb-0">Laporan Regional {{ $namaProvinsi ?? $data['provinsi'] }}</h1>
         <div class="d-flex gap-2">
             <a href="{{ route('laporan.regional.peta', $data['provinsi']) }}" class="btn btn-outline-secondary btn-sm">Peta persebaran</a>
             <a href="{{ route('laporan.regional.csv', $data['provinsi']) }}" class="btn btn-outline-primary btn-sm">Unduh CSV</a>

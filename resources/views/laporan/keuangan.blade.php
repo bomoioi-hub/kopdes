@@ -3,7 +3,7 @@
 @section('judul', 'Laporan Keuangan ' . $namaKoperasi)
 
 @section('konten')
-    <h1 class="h4 mb-1">Laporan Keuangan {{ $namaKoperasi }}</h1>
+    <h1 class="kp-judul mb-1">Laporan Keuangan {{ $namaKoperasi }}</h1>
     <p class="text-muted mb-4">
         Neraca per {{ \Carbon\Carbon::parse($sampai)->locale('id')->translatedFormat('d F Y') }}.
         Laba rugi periode {{ \Carbon\Carbon::parse($dari)->locale('id')->translatedFormat('d F Y') }} sampai {{ \Carbon\Carbon::parse($sampai)->locale('id')->translatedFormat('d F Y') }}.

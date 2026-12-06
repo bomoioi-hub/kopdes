@@ -3,7 +3,7 @@
 @section('judul', 'Kasir Unit')
 
 @section('konten')
-    <h1 class="h4 mb-1">Kasir Unit</h1>
+    <h1 class="kp-judul mb-1">Kasir Unit</h1>
     <p class="text-muted">Penjualan di halaman ini dicatat di komputer unit dan tetap bisa dilakukan saat offline. Jumlah yang bisa dijual dibatasi sisa jatah unit.</p>
 
     @if (session('sukses'))

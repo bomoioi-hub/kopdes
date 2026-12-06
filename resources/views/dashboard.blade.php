@@ -3,7 +3,7 @@
 @section('judul', 'Beranda')
 
 @section('konten')
-    <h1 class="h4">Selamat datang, {{ auth()->user()->name }}</h1>
+    <h1 class="kp-judul">Selamat datang, {{ auth()->user()->name }}</h1>
 
     @if (empty($menu))
         <p class="text-muted">Akun ini belum memiliki menu. Hubungi admin yang memberi peran kepada Anda.</p>

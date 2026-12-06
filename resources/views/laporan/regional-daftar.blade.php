@@ -3,7 +3,7 @@
 @section('judul', 'Laporan Regional')
 
 @section('konten')
-    <h1 class="h4 mb-3">Laporan Regional</h1>
+    <h1 class="kp-judul mb-3">Laporan Regional</h1>
     <p class="text-muted">Pilih provinsi yang berada dalam cakupan wewenang Anda.</p>
 
     <div class="list-group bg-white">
