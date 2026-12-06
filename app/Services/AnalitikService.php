@@ -103,6 +103,42 @@ class AnalitikService
     }
 
     /**
+     * Koperasi yang sudah memiliki koordinat, untuk peta persebaran. Hanya berisi nama dan jumlah agregat,
+     * tanpa data anggota. Koperasi tanpa koordinat dihitung terpisah agar pengelola tahu ada yang belum dipetakan.
+     *
+     * @return array{provinsi: string, koperasi: array<int, array<string, mixed>>, tanpa_koordinat: int}
+     */
+    public function peta(User $pengguna, string $kodeProvinsi): array
+    {
+        if (! $this->access->can($pengguna, 'laporan.regional.lihat', 'regional', $kodeProvinsi)) {
+            throw new AuthorizationException('Akun ini tidak memiliki izin melihat peta provinsi tersebut.');
+        }
+
+        $koneksi = $this->regional->connectionFor($kodeProvinsi);
+        $db = DB::connection($koneksi);
+
+        $koperasi = $db->table('cooperatives')->where('status', 'aktif')->orderBy('name')->get(['id', 'name', 'latitude', 'longitude']);
+
+        $berkoordinat = $koperasi
+            ->filter(fn ($k) => $k->latitude !== null && $k->longitude !== null)
+            ->map(fn ($k) => [
+                'nama' => $k->name,
+                'lintang' => (float) $k->latitude,
+                'bujur' => (float) $k->longitude,
+                'unit' => (int) $db->table('cooperative_units')->where('cooperative_id', $k->id)->count(),
+                'anggota_aktif' => (int) $db->table('members')->where('cooperative_id', $k->id)->where('status', 'aktif')->count(),
+            ])
+            ->values()
+            ->all();
+
+        return [
+            'provinsi' => $kodeProvinsi,
+            'koperasi' => $berkoordinat,
+            'tanpa_koordinat' => $koperasi->count() - count($berkoordinat),
+        ];
+    }
+
+    /**
      * @return array{koperasi: int, unit: int, anggota_aktif: int, penjualan_bersih: float, simpanan: float}
      */
     private function ringkasan(string $koneksi): array

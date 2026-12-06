@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 /**
@@ -103,5 +104,77 @@ class LaporanController extends Controller
             'neraca' => $this->keuangan->neraca($pengguna, $koneksi, $koperasi, $sampai),
             'labaRugi' => $this->keuangan->labaRugi($pengguna, $koneksi, $koperasi, $dari, $sampai),
         ]);
+    }
+
+    public function nasionalCsv(Request $request): StreamedResponse
+    {
+        $data = $this->analitik->nasional($request->user());
+
+        $baris = [['provinsi', 'status', 'koperasi', 'unit', 'anggota_aktif', 'penjualan_bersih', 'simpanan']];
+
+        foreach ($data['per_provinsi'] as $p) {
+            $baris[] = [
+                $p['provinsi'],
+                $p['status'],
+                $p['koperasi'] ?? '',
+                $p['unit'] ?? '',
+                $p['anggota_aktif'] ?? '',
+                $p['penjualan_bersih'] ?? '',
+                $p['simpanan'] ?? '',
+            ];
+        }
+
+        return $this->unduhCsv($baris, 'laporan-nasional-'.now()->format('Ymd').'.csv');
+    }
+
+    public function regionalCsv(Request $request, string $provinsi): StreamedResponse
+    {
+        $data = $this->analitik->regional($request->user(), $provinsi);
+
+        $baris = [['koperasi', 'unit', 'anggota_aktif', 'penjualan_bersih', 'simpanan']];
+
+        foreach ($data['koperasi'] as $k) {
+            $baris[] = [$k['nama'], $k['unit'], $k['anggota_aktif'], $k['penjualan_bersih'], $k['simpanan']];
+        }
+
+        return $this->unduhCsv($baris, 'laporan-regional-'.$provinsi.'-'.now()->format('Ymd').'.csv');
+    }
+
+    public function peta(Request $request, string $provinsi): View
+    {
+        $data = $this->analitik->peta($request->user(), $provinsi);
+
+        $nama = DB::connection('kopdes_national')->table('provinces')->where('code', $provinsi)->value('name');
+
+        return view('laporan.peta', ['data' => $data, 'namaProvinsi' => $nama]);
+    }
+
+    /**
+     * @param  array<int, array<int, mixed>>  $baris
+     */
+    private function unduhCsv(array $baris, string $namaBerkas): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($baris) {
+            $keluaran = fopen('php://output', 'w');
+
+            foreach ($baris as $isi) {
+                fputcsv($keluaran, array_map([$this, 'amankanSel'], $isi));
+            }
+
+            fclose($keluaran);
+        }, $namaBerkas, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Sel teks yang diawali karakter rumus diberi apostrof, agar tidak dijalankan sebagai rumus saat dibuka
+     * di spreadsheet. Angka dibiarkan apa adanya.
+     */
+    private function amankanSel(mixed $nilai): mixed
+    {
+        if (is_string($nilai) && $nilai !== '' && in_array($nilai[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$nilai;
+        }
+
+        return $nilai;
     }
 }

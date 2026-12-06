@@ -3,7 +3,10 @@
 @section('judul', 'Laporan Nasional')
 
 @section('konten')
-    <h1 class="h4 mb-3">Laporan Nasional</h1>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h4 mb-0">Laporan Nasional</h1>
+        <a href="{{ route('laporan.nasional.csv') }}" class="btn btn-outline-primary btn-sm">Unduh CSV</a>
+    </div>
     <p class="text-muted">Angka agregat dari seluruh provinsi yang database regionalnya aktif. Nama anggota dan rincian transaksi tidak ditampilkan.</p>
 
     <div class="row g-3 mb-4">
