@@ -3,7 +3,7 @@
 @section('judul', 'Paket Impor')
 
 @section('konten')
-    <h1 class="h4 mb-3">Paket Impor</h1>
+    <h1 class="kp-judul mb-3">Paket Impor</h1>
     <p class="text-muted">Paket penjualan offline yang sudah diimpor dari unit ini. Buka tanda terima untuk mencetak bukti penerimaan.</p>
 
     <div class="list-group bg-white">

@@ -19,7 +19,7 @@
     </div>
 
     <div class="bg-white p-4 border">
-        <h1 class="h4 text-center mb-1">Tanda Terima Paket Penjualan</h1>
+        <h1 class="kp-judul text-center mb-1">Tanda Terima Paket Penjualan</h1>
         <p class="text-center text-muted mb-4">KOPDES POS</p>
 
         <table class="table table-sm mb-4">

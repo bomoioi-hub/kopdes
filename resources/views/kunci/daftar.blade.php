@@ -3,7 +3,7 @@
 @section('judul', 'Kunci Manajer')
 
 @section('konten')
-    <h1 class="h4 mb-3">Kunci Manajer</h1>
+    <h1 class="kp-judul mb-3">Kunci Manajer</h1>
     <p class="text-muted">Kunci aktif di organisasi ini, beserta jadwal rotasinya. Masa berlaku {{ $masaBerlaku }} hari, dengan peringatan {{ $peringatan }} hari sebelum jatuh tempo. Kunci yang jatuh tempo tidak dicabut otomatis. Penggantian dilakukan lewat serah terima fisik, lalu dicatat di bagian bukti penyerahan.</p>
 
     @if (session('sukses'))

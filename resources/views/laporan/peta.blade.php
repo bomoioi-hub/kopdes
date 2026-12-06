@@ -4,7 +4,7 @@
 
 @section('konten')
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h4 mb-0">Peta Persebaran Koperasi {{ $namaProvinsi ?? $data['provinsi'] }}</h1>
+        <h1 class="kp-judul mb-0">Peta Persebaran Koperasi {{ $namaProvinsi ?? $data['provinsi'] }}</h1>
         <a href="{{ route('laporan.regional', $data['provinsi']) }}" class="btn btn-outline-secondary btn-sm">Kembali ke laporan</a>
     </div>
     <p class="text-muted">Hanya koperasi yang sudah memiliki koordinat yang tampil. Peta ini tidak memuat data anggota.</p>
