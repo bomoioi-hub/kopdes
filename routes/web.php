@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DistribusiController;
 use App\Http\Controllers\KasirLokalController;
 use App\Http\Controllers\ImporPaketController;
+use App\Http\Controllers\JatahStokController;
 use App\Http\Controllers\KunciController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengadaanController;
@@ -86,6 +87,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/produk/{organisasi}/{produk}', [ProdukController::class, 'tampil'])->whereUuid(['organisasi', 'produk'])->name('produk.tampil');
     Route::post('/produk/{organisasi}/{produk}/harga', [ProdukController::class, 'harga'])->whereUuid(['organisasi', 'produk'])->name('produk.harga');
     Route::post('/produk/{organisasi}/{produk}/barcode', [ProdukController::class, 'barcode'])->whereUuid(['organisasi', 'produk'])->name('produk.barcode');
+
+    // Jatah stok unit: induk menetapkan batas dan memutuskan pengajuan, unit mengajukan kenaikan.
+    Route::get('/jatah', [JatahStokController::class, 'pilih'])->name('jatah.pilih');
+    Route::get('/jatah/{organisasi}', [JatahStokController::class, 'index'])->whereUuid('organisasi')->name('jatah.daftar');
+    Route::post('/jatah/{organisasi}/batas', [JatahStokController::class, 'batas'])->whereUuid('organisasi')->name('jatah.batas');
+    Route::post('/jatah/{organisasi}/ajukan', [JatahStokController::class, 'ajukan'])->whereUuid('organisasi')->name('jatah.ajukan');
+    Route::post('/jatah/{organisasi}/pengajuan/{pengajuan}', [JatahStokController::class, 'putuskan'])->whereUuid(['organisasi', 'pengajuan'])->name('jatah.putuskan');
 
     // Tutup buku tahunan dan pembagian SHU (izin keuangan.tutup_buku).
     Route::get('/tutup-buku', [TutupBukuController::class, 'pilih'])->name('tutup-buku.pilih');
