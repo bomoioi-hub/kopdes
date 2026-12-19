@@ -10,6 +10,7 @@ use App\Http\Controllers\KunciController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengadaanController;
 use App\Http\Controllers\ProdukController;
+use App\Http\Controllers\StokOpnameController;
 use App\Http\Controllers\TutupBukuController;
 use Illuminate\Support\Facades\Route;
 
@@ -94,6 +95,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/jatah/{organisasi}/batas', [JatahStokController::class, 'batas'])->whereUuid('organisasi')->name('jatah.batas');
     Route::post('/jatah/{organisasi}/ajukan', [JatahStokController::class, 'ajukan'])->whereUuid('organisasi')->name('jatah.ajukan');
     Route::post('/jatah/{organisasi}/pengajuan/{pengajuan}', [JatahStokController::class, 'putuskan'])->whereUuid(['organisasi', 'pengajuan'])->name('jatah.putuskan');
+
+    // Stok opname di gudang unit (izin stok.opname).
+    Route::get('/opname', [StokOpnameController::class, 'pilih'])->name('opname.pilih');
+    Route::get('/opname/{organisasi}', [StokOpnameController::class, 'index'])->whereUuid('organisasi')->name('opname.daftar');
+    Route::post('/opname/{organisasi}', [StokOpnameController::class, 'mulai'])->whereUuid('organisasi')->name('opname.mulai');
+    Route::get('/opname/{organisasi}/{opname}', [StokOpnameController::class, 'tampil'])->whereUuid(['organisasi', 'opname'])->name('opname.tampil');
+    Route::post('/opname/{organisasi}/{opname}/hitung', [StokOpnameController::class, 'hitung'])->whereUuid(['organisasi', 'opname'])->name('opname.hitung');
+    Route::post('/opname/{organisasi}/{opname}/selesai', [StokOpnameController::class, 'selesai'])->whereUuid(['organisasi', 'opname'])->name('opname.selesai');
 
     // Tutup buku tahunan dan pembagian SHU (izin keuangan.tutup_buku).
     Route::get('/tutup-buku', [TutupBukuController::class, 'pilih'])->name('tutup-buku.pilih');
