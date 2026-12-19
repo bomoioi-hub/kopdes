@@ -15,9 +15,9 @@
         @enderror
     @endforeach
 
-    <div class="row g-4 mb-4">
+    <div class="row g-4 mb-4 align-items-start">
         <div class="col-lg-7">
-            <div class="card h-100">
+            <div class="card">
                 <div class="card-body">
                     <h2 class="h6">Tutup buku</h2>
                     @if ($kandidat === [])
@@ -48,7 +48,7 @@
             </div>
         </div>
         <div class="col-lg-5">
-            <div class="card h-100">
+            <div class="card">
                 <div class="card-body">
                     <h2 class="h6">Pembagian SHU</h2>
                     <table class="table table-sm mb-2">

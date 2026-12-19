@@ -28,7 +28,7 @@ Semua pengguna masuk lewat halaman yang sama dengan email dan kata sandi. Percob
 
 ![Beranda admin nasional](docs/gambar/02-beranda.png)
 
-Setelah masuk, pengguna diarahkan ke beranda yang hanya menampilkan menu yang boleh dibuka oleh perannya. Admin nasional mendapat Laporan Nasional, admin regional mendapat Laporan Regional untuk provinsinya, pengurus koperasi induk mendapat Laporan Keuangan koperasinya, dan admin unit mendapat Kasir Unit. Menu hanya memudahkan navigasi. Pemeriksaan izin yang sebenarnya tetap dilakukan oleh setiap halaman dan layanan, sehingga menebak alamat halaman tidak akan membuka data di luar wewenang.
+Setelah masuk, pengguna diarahkan ke beranda yang hanya menampilkan menu yang boleh dibuka oleh perannya. Admin nasional mendapat Laporan Nasional, admin regional mendapat Laporan Regional untuk provinsinya, pengurus koperasi induk mendapat Laporan Keuangan, Pengadaan, Distribusi, serta Tutup Buku & SHU, dan admin unit mendapat Kasir Unit, Anggota & Simpanan, serta Distribusi untuk mencatat penerimaan barang. Menu hanya memudahkan navigasi. Pemeriksaan izin yang sebenarnya tetap dilakukan oleh setiap halaman dan layanan, sehingga menebak alamat halaman tidak akan membuka data di luar wewenang.
 
 ### Laporan nasional
 
@@ -53,6 +53,30 @@ Pengurus koperasi induk melihat neraca dan laba rugi koperasinya. Pembukuan mema
 ![Kasir unit](docs/gambar/06-kasir-unit.png)
 
 Kasir di unit desa mencatat penjualan di komputer lokal unit, sehingga tetap bisa berjualan ketika internet mati. Jumlah yang bisa dijual dibatasi oleh sisa jatah yang ditetapkan koperasi induk. Diskon hanya boleh diberikan oleh manajer unit, paling banyak 50 persen dari subtotal, dengan alasan yang wajib diisi dan tercatat di log. Pembayaran bisa tunai, transfer, atau QRIS. Tombol Perbarui data dari pusat mengambil daftar barang, harga, dan jatah terbaru, sedangkan tombol Kirim penjualan tertunda mengirim transaksi offline ke database regional ketika koneksi kembali.
+
+### Anggota dan simpanan
+
+![Halaman anggota dengan saldo dan riwayat simpanan](docs/gambar/07-anggota-simpanan.png)
+
+Admin unit mendaftarkan anggota baru, membuka halaman setiap anggota, dan mencatat setoran atau penarikan simpanan pokok, wajib, dan sukarela. Nomor anggota dibuat otomatis secara berurutan untuk seluruh koperasi induk. Simpanan pokok tidak bisa ditarik selama anggota masih terdaftar, penarikan tidak boleh melebihi saldo, dan setiap transaksi langsung dijurnal ke kas. Admin unit hanya bisa membuka anggota di unitnya sendiri.
+
+### Pengadaan
+
+![Pesanan pembelian yang diterima sebagian](docs/gambar/08-pengadaan.png)
+
+Pengurus koperasi induk mencatat pemasok, membuat pesanan pembelian dari daftar barang, lalu mencatat penerimaan barang ke gudang induk lengkap dengan kode batch dan tanggal kedaluwarsa. Penerimaan boleh sebagian, seperti pada contoh di atas, dan tidak boleh melebihi sisa pesanan. Barang yang diterima menambah stok gudang induk dan utang ke pemasok. Pesanan yang belum menerima barang apa pun masih bisa dibatalkan.
+
+### Distribusi ke unit
+
+![Pembuatan surat jalan dari gudang induk](docs/gambar/09-distribusi.png)
+
+Pengurus koperasi induk mengirim barang ke unit dengan surat jalan. Layar ini menampilkan stok setiap gudang induk, dan pengiriman ditolak jika stok tidak cukup. Barang diambil dari batch yang paling cepat kedaluwarsa lebih dulu. Di sisi unit, admin unit melihat surat jalan yang ditujukan ke unitnya, memeriksa barang yang datang, lalu mencatat penerimaan. Stok unit baru bertambah setelah penerimaan dicatat, dan satu surat jalan tidak bisa diterima dua kali.
+
+### Tutup buku dan SHU
+
+![Layar tutup buku dan pembagian SHU](docs/gambar/10-tutup-buku.png)
+
+Pengurus koperasi induk menutup buku setiap tahun dari layar ini. Hanya tahun yang sudah berakhir dan belum ditutup yang ditawarkan, lengkap dengan laba bersih sementaranya, dan penutupan wajib dikonfirmasi karena tidak dapat dibatalkan. Setelah ditutup, laba dibagi sebagai SHU menurut persentase yang tampil di sebelah kanan, dan rincian bagian jasa setiap anggota bisa dibuka. Persentase itu masih contoh dan harus disesuaikan dengan AD/ART koperasi sebelum dipakai.
 
 ## Prinsip dasar
 
@@ -107,11 +131,11 @@ php artisan test
 
 Nama database nasional uji sudah diatur di `phpunit.xml`, sedangkan nama pengguna dan kata sandinya diambil dari `KOPDES_NATIONAL_DB_USERNAME` dan `KOPDES_NATIONAL_DB_PASSWORD` di `.env`. Pengguna tersebut perlu hak penuh pada kedua database uji. Tes cadangan juga memerlukan program `mariadb-dump`.
 
-Setiap push ke `main` dan `develop` serta setiap pull request menjalankan seluruh tes di GitHub Actions pada PHP 8.3, 8.4, dan 8.5 dengan MariaDB 10.11. Saat ini ada 298 tes dengan 1.219 asersi, termasuk skenario wajib seperti paket yang sama tidak boleh diimpor dua kali dan stok yang tidak boleh menjadi negatif akibat transaksi bersamaan.
+Setiap push ke `main` dan `develop` serta setiap pull request menjalankan seluruh tes di GitHub Actions pada PHP 8.3, 8.4, dan 8.5 dengan MariaDB 10.11. Saat ini ada 333 tes dengan 1.427 asersi, termasuk skenario wajib seperti paket yang sama tidak boleh diimpor dua kali dan stok yang tidak boleh menjadi negatif akibat transaksi bersamaan.
 
 ## Status pengerjaan
 
-Fitur dari tahap pertama sampai kesembilan di ROADMAP.md sudah dibangun di branch `develop`, tetapi uji beban, uji oleh pengguna, dan peluncuran resmi belum dilakukan. Aplikasi sudah mencakup kasir offline dan sinkronisasi, transfer paket dengan enkripsi, pengelolaan kunci manajer, API baca, diskon dan PPN, pembayaran non-tunai, rekonsiliasi, pengadaan dan distribusi, keanggotaan dan simpanan, akuntansi dan SHU, peta persebaran, ekspor CSV, jejak audit, dan cadangan harian.
+Fitur dari tahap pertama sampai kesembilan di ROADMAP.md sudah dibangun di branch `develop`, tetapi uji beban, uji oleh pengguna, dan peluncuran resmi belum dilakukan. Aplikasi sudah mencakup kasir offline dan sinkronisasi, transfer paket dengan enkripsi, pengelolaan kunci manajer, API baca, diskon dan PPN, pembayaran non-tunai, rekonsiliasi, pengadaan dan distribusi, keanggotaan dan simpanan, akuntansi, tutup buku dan SHU, peta persebaran, ekspor CSV, jejak audit, dan cadangan harian.
 
 Untuk pemasangan di hosting, ikuti docs/DEPLOY.md. Prosedur cadangan dan pemulihan ada di docs/PEMULIHAN.md, catatan keamanan ada di AUDIT_KEAMANAN.md, rancangan database ada di DATABASE.md, dan panduan untuk setiap peran admin ada di PANDUAN_PENGGUNA.md.
 
