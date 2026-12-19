@@ -8,7 +8,7 @@
     @if (empty($menu))
         <p class="text-muted">Akun ini belum memiliki menu. Hubungi admin yang memberi peran kepada Anda.</p>
     @else
-        <p class="text-muted">Pilih laporan di menu atas. Menu yang tampil sesuai izin akun Anda.</p>
+        <p class="text-muted">Pilih menu di atas atau salah satu kartu di bawah ini. Menu yang tampil sesuai izin akun Anda.</p>
         <div class="row g-3">
             @foreach ($menu as $item)
                 <div class="col-md-4">
