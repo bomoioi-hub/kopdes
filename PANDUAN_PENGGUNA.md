@@ -2,19 +2,27 @@
 
 Panduan ini menjelaskan apa yang boleh dan tidak boleh dilakukan oleh setiap jenis admin. Ada empat peran: admin nasional, admin regional, admin koperasi induk, dan admin unit. Setiap peran hanya bisa melihat dan mengubah data sesuai wilayah dan lingkupnya. Aturan ini diterapkan oleh sistem, bukan hanya oleh kebijakan tertulis, sehingga admin tidak bisa melampaui batasnya walaupun ingin.
 
-Sebelum membaca bagian peran masing-masing, perlu dipahami satu hal. Sebagian besar fitur di KOPDES POS saat ini sudah dibangun sebagai layanan di belakang layar, tetapi antarmuka untuk sebagian besar fitur itu belum ada. Halaman dashboard yang ada sekarang baru menampilkan sambutan setelah login. Karena itu, bagian berikut menjelaskan apa yang dirancang untuk dilakukan setiap peran. Cara mengakses fitur tersebut lewat layar akan ditambahkan pada tahap berikutnya.
+Sebelum membaca bagian peran masing-masing, perlu dipahami satu hal. Sebagian besar fitur di KOPDES POS dijalankan sebagai layanan di belakang layar dan lewat perintah di server. Antarmuka web yang sudah tersedia adalah beranda sesuai peran, laporan nasional, laporan regional beserta peta persebaran dan ekspor CSV, laporan keuangan, kasir unit, layar kunci manajer, dan daftar impor paket. Bagian berikut menjelaskan apa yang dirancang untuk dilakukan setiap peran, termasuk fitur yang belum punya layar sendiri.
 
 ## Tampilan layar yang sudah ada
 
-Pada versi ini baru dua layar yang sudah bisa dibuka: halaman masuk dan halaman selamat datang setelah masuk. Keduanya ditampilkan di bawah ini. Tangkapan layar ini dibuat dari database uji dengan akun contoh, bukan data koperasi sungguhan. Tampilannya tampak polos di lingkungan pembuatan karena gaya Bootstrap diambil dari internet. Di komputer yang terhubung internet, halaman yang sama akan tampil dengan gaya lengkap.
+Tangkapan layar berikut dibuat dari database demo dengan akun dan data contoh, bukan data koperasi sungguhan. Penjelasan setiap layar ada di README.md.
 
 ![Halaman masuk KOPDES POS](docs/gambar/01-halaman-masuk.png)
 
-Halaman masuk berisi dua kolom, yaitu email dan kata sandi, serta tombol Masuk. Setelah berhasil masuk, admin langsung dibawa ke halaman selamat datang yang menampilkan nama akunnya. Halaman itu sengaja dibiarkan kosong karena menu sesuai peran belum dibuat pada versi ini.
+Halaman masuk berisi dua kolom, yaitu email dan kata sandi, serta tombol Masuk. Setelah berhasil masuk, admin dibawa ke beranda yang hanya menampilkan menu sesuai perannya.
 
-![Halaman selamat datang setelah masuk](docs/gambar/02-dashboard-setelah-masuk.png)
+![Beranda admin nasional](docs/gambar/02-beranda.png)
 
-Tombol Keluar di pojok atas mengakhiri sesi. Menu untuk setiap peran akan ditambahkan pada tahap berikutnya, dan panduan ini akan diperbarui dengan tangkapan layar baru ketika menu itu sudah tersedia.
+Admin nasional mendapat menu Laporan Nasional, admin regional mendapat Laporan Regional, admin koperasi induk mendapat Laporan Keuangan, dan admin unit mendapat Kasir Unit. Tombol Keluar di pojok atas mengakhiri sesi.
+
+![Laporan nasional](docs/gambar/03-laporan-nasional.png)
+
+![Laporan regional](docs/gambar/04-laporan-regional.png)
+
+![Laporan keuangan koperasi induk](docs/gambar/05-laporan-keuangan.png)
+
+![Kasir unit](docs/gambar/06-kasir-unit.png)
 
 ## Masuk ke sistem
 
@@ -66,6 +74,6 @@ Jika Anda merasa punya izin yang berlebihan, atau tidak punya izin yang dibutuhk
 
 ## Yang belum tersedia pada versi ini
 
-Autentikasi dua faktor untuk peran keuangan dijadwalkan untuk versi berikutnya. Catatan audit untuk tindakan sensitif, seperti perubahan peran dan penutupan buku, juga dijadwalkan untuk versi berikutnya. Kebijakan kata sandi yang lebih ketat belum diterapkan. Antarmuka untuk sebagian besar fitur belum dibuat, dan sistem offline di kasir serta transfer flashdisk belum tersedia.
+Autentikasi dua faktor untuk peran keuangan dijadwalkan untuk versi berikutnya. Jejak audit untuk tindakan sensitif, pembatasan percobaan masuk per akun, dan kebijakan kata sandi sudah diterapkan, begitu pula kasir offline dan transfer paket lewat flashdisk. Sebagian fitur, seperti pengadaan, distribusi, keanggotaan, dan tutup buku, belum punya layar web sendiri dan masih dijalankan lewat layanan atau perintah di server.
 
 Persentase pembagian SHU di dalam sistem masih berupa contoh, karena pembagian yang sebenarnya mengikuti AD/ART setiap koperasi. Metode penilaian persediaan untuk HPP juga masih menggunakan harga beli terakhir, bukan FIFO atau rata-rata bergerak. Keduanya perlu dikonfirmasi sebelum dipakai untuk koperasi sungguhan.
