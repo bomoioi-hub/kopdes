@@ -8,6 +8,7 @@ use App\Http\Controllers\ImporPaketController;
 use App\Http\Controllers\KunciController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengadaanController;
+use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\TutupBukuController;
 use Illuminate\Support\Facades\Route;
 
@@ -76,6 +77,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/distribusi/{organisasi}', [DistribusiController::class, 'kirim'])->whereUuid('organisasi')->name('distribusi.kirim');
     Route::get('/distribusi/{organisasi}/{surat}', [DistribusiController::class, 'tampil'])->whereUuid(['organisasi', 'surat'])->name('distribusi.tampil');
     Route::post('/distribusi/{organisasi}/{surat}/terima', [DistribusiController::class, 'terima'])->whereUuid(['organisasi', 'surat'])->name('distribusi.terima');
+
+    // Produk, kategori, barcode, dan harga jual koperasi induk (izin produk.kelola).
+    Route::get('/produk', [ProdukController::class, 'pilih'])->name('produk.pilih');
+    Route::get('/produk/{organisasi}', [ProdukController::class, 'index'])->whereUuid('organisasi')->name('produk.daftar');
+    Route::post('/produk/{organisasi}', [ProdukController::class, 'simpan'])->whereUuid('organisasi')->name('produk.simpan');
+    Route::post('/produk/{organisasi}/kategori', [ProdukController::class, 'simpanKategori'])->whereUuid('organisasi')->name('produk.kategori');
+    Route::get('/produk/{organisasi}/{produk}', [ProdukController::class, 'tampil'])->whereUuid(['organisasi', 'produk'])->name('produk.tampil');
+    Route::post('/produk/{organisasi}/{produk}/harga', [ProdukController::class, 'harga'])->whereUuid(['organisasi', 'produk'])->name('produk.harga');
+    Route::post('/produk/{organisasi}/{produk}/barcode', [ProdukController::class, 'barcode'])->whereUuid(['organisasi', 'produk'])->name('produk.barcode');
 
     // Tutup buku tahunan dan pembagian SHU (izin keuangan.tutup_buku).
     Route::get('/tutup-buku', [TutupBukuController::class, 'pilih'])->name('tutup-buku.pilih');
