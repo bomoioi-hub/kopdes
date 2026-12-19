@@ -61,9 +61,16 @@ jobs:
           extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, pdo_mysql
           coverage: none
 
+      - name: Install MariaDB client
+        # Fitur cadangan memakai mariadb-dump; mysqldump bawaan runner (MySQL 8) tidak cocok untuk MariaDB.
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q mariadb-client
+          mariadb-dump --version
+
       - name: Prepare regional test database
         run: |
-          mysql --protocol=tcp -h 127.0.0.1 -P 3306 -uroot -proot -e "
+          mariadb --protocol=tcp -h 127.0.0.1 -P 3306 -uroot -proot -e "
             CREATE DATABASE IF NOT EXISTS kopdes_regional_test;
             GRANT ALL PRIVILEGES ON kopdes_national_test.* TO 'kopdes'@'%';
             GRANT ALL PRIVILEGES ON kopdes_regional_test.* TO 'kopdes'@'%';
