@@ -13,7 +13,7 @@ use InvalidArgumentException;
  *
  * Aturan:
  * - Hanya koperasi induk (izin keuangan.tutup_buku) yang bisa menutup buku.
- * - Setiap tahun hanya bisa ditutup sekali. Tahun yang belum berakhir tidak bisa ditutup.
+ * - Setiap tahun hanya bisa ditutup sekali. Tahun yang belum berakhir, termasuk tahun berjalan, tidak bisa ditutup.
  * - Pendapatan dan beban tahun itu dipindahkan ke SHU tahun berjalan (jurnal penutup).
  * - Jika laba positif, SHU dibagi menurut persentase di config/kopdes.php. Cadangan menerima sisanya.
  * - Bagian jasa anggota dibagi menurut proporsi saldo simpanan setiap anggota di akhir tahun.
@@ -44,7 +44,8 @@ class TutupBukuService
                 throw new AuthorizationException('Akun ini tidak memiliki izin menutup buku koperasi ini.');
             }
 
-            if ($tahun > (int) now()->year) {
+            // Tahun buku baru bisa ditutup setelah 31 Desember tahun itu lewat.
+            if ($tahun >= (int) now()->year) {
                 throw new InvalidArgumentException('Tahun yang belum berakhir tidak bisa ditutup.');
             }
 
@@ -82,7 +83,8 @@ class TutupBukuService
             }
 
             if (count($baris) >= 2) {
-                $this->jurnal->catat($connection, $cooperativeId, "Penutupan pendapatan dan beban {$tahun}", "TUTUP:{$tahun}", $baris, 'penutup');
+                // Jurnal penutup bertanggal akhir tahun yang ditutup, walaupun penutupan dilakukan sesudahnya.
+                $this->jurnal->catat($connection, $cooperativeId, "Penutupan pendapatan dan beban {$tahun}", "TUTUP:{$tahun}", $baris, 'penutup', $akhir);
             }
 
             $idPeriode = (string) Str::uuid();
@@ -198,7 +200,7 @@ class TutupBukuService
             $baris[] = ['akun' => '2-5000', 'kredit' => $lainnya];
         }
 
-        $this->jurnal->catat($connection, $cooperativeId, "Pembagian SHU {$tahun}", "SHU:{$tahun}", $baris, 'pembagian');
+        $this->jurnal->catat($connection, $cooperativeId, "Pembagian SHU {$tahun}", "SHU:{$tahun}", $baris, 'pembagian', $akhir);
 
         $db->table('fiscal_periods')
             ->where('id', $idPeriode)

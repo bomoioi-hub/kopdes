@@ -65,7 +65,8 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // KOPDES POS memakai WIB sebagai zona waktu bersama untuk pencatatan dan laporan, termasuk batas tahun buku.
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------

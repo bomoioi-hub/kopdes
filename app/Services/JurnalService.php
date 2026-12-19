@@ -56,8 +56,9 @@ class JurnalService
 
     /**
      * @param array<int, array{akun: string, debit?: float|int, kredit?: float|int}> $baris
+     * @param string|null $tanggal tanggal jurnal (Y-m-d); kosong berarti hari ini. Dipakai jurnal penutup tahunan.
      */
-    public function catat(string $connection, string $cooperativeId, string $deskripsi, ?string $referensi, array $baris, string $jenis = 'biasa'): string
+    public function catat(string $connection, string $cooperativeId, string $deskripsi, ?string $referensi, array $baris, string $jenis = 'biasa', ?string $tanggal = null): string
     {
         if (count($baris) < 2) {
             throw new InvalidArgumentException('Jurnal minimal memiliki dua baris.');
@@ -65,7 +66,7 @@ class JurnalService
 
         $db = DB::connection($connection);
 
-        return $db->transaction(function () use ($db, $connection, $cooperativeId, $deskripsi, $referensi, $baris, $jenis) {
+        return $db->transaction(function () use ($db, $connection, $cooperativeId, $deskripsi, $referensi, $baris, $jenis, $tanggal) {
             $this->pastikanBagan($connection, $cooperativeId);
 
             $totalDebit = 0.0;
@@ -101,7 +102,7 @@ class JurnalService
             $db->table('journal_entries')->insert([
                 'id' => $id,
                 'cooperative_id' => $cooperativeId,
-                'entry_date' => now()->toDateString(),
+                'entry_date' => $tanggal ?? now()->toDateString(),
                 'description' => $deskripsi,
                 'reference' => $referensi,
                 'jenis' => $jenis,
