@@ -62,6 +62,10 @@ class MenuService
             $menu[] = ['label' => 'Distribusi', 'url' => route('distribusi.pilih')];
         }
 
+        if ($this->organisasiDenganIzin($pengguna, ['penjualan.retur', 'penjualan.batalkan']) !== []) {
+            $menu[] = ['label' => 'Penjualan & Retur', 'url' => route('penjualan.pilih')];
+        }
+
         if ($this->cakupanDenganIzin($pengguna, 'organization', 'stok.opname') !== []) {
             $menu[] = ['label' => 'Stok Opname', 'url' => route('opname.pilih')];
         }

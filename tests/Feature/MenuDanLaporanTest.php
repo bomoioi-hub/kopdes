@@ -73,7 +73,7 @@ class MenuDanLaporanTest extends TestCase
 
         $this->actingAs($admin)->get('/dashboard')
             ->assertOk()
-            ->assertSee('Pilih laporan di menu atas')
+            ->assertSee('Menu yang tampil sesuai izin akun Anda')
             ->assertDontSee('belum memiliki menu');
     }
 

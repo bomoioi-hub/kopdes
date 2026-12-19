@@ -28,7 +28,7 @@ Semua pengguna masuk lewat halaman yang sama dengan email dan kata sandi. Percob
 
 ![Beranda admin nasional](docs/gambar/02-beranda.png)
 
-Setelah masuk, pengguna diarahkan ke beranda yang hanya menampilkan menu yang boleh dibuka oleh perannya. Admin nasional mendapat Laporan Nasional, admin regional mendapat Laporan Regional untuk provinsinya, pengurus koperasi induk mendapat Laporan Keuangan, Pengadaan, Distribusi, serta Tutup Buku & SHU, dan admin unit mendapat Kasir Unit, Anggota & Simpanan, serta Distribusi untuk mencatat penerimaan barang. Menu hanya memudahkan navigasi. Pemeriksaan izin yang sebenarnya tetap dilakukan oleh setiap halaman dan layanan, sehingga menebak alamat halaman tidak akan membuka data di luar wewenang.
+Setelah masuk, pengguna diarahkan ke beranda yang hanya menampilkan menu yang boleh dibuka oleh perannya. Admin nasional mendapat Laporan Nasional, admin regional mendapat Laporan Regional untuk provinsinya, pengurus koperasi induk mendapat Laporan Keuangan, Produk & Harga, Pengadaan, Distribusi, Penjualan & Retur, Jatah Stok, serta Tutup Buku & SHU, dan admin unit mendapat Kasir Unit, Anggota & Simpanan, Distribusi, Penjualan & Retur, Stok Opname, serta Jatah Stok. Menu hanya memudahkan navigasi. Pemeriksaan izin yang sebenarnya tetap dilakukan oleh setiap halaman dan layanan, sehingga menebak alamat halaman tidak akan membuka data di luar wewenang.
 
 ### Laporan nasional
 
@@ -60,6 +60,12 @@ Kasir di unit desa mencatat penjualan di komputer lokal unit, sehingga tetap bis
 
 Admin unit mendaftarkan anggota baru, membuka halaman setiap anggota, dan mencatat setoran atau penarikan simpanan pokok, wajib, dan sukarela. Nomor anggota dibuat otomatis secara berurutan untuk seluruh koperasi induk. Simpanan pokok tidak bisa ditarik selama anggota masih terdaftar, penarikan tidak boleh melebihi saldo, dan setiap transaksi langsung dijurnal ke kas. Admin unit hanya bisa membuka anggota di unitnya sendiri.
 
+### Produk dan harga
+
+![Halaman produk dengan harga terjadwal](docs/gambar/11-produk-harga.png)
+
+Pengurus koperasi induk mengelola daftar barang, kategori, barcode, dan harga jual. Harga baru bisa dijadwalkan untuk tanggal tertentu, seperti harga beras yang berlaku mulai 26 Desember pada contoh di atas, tetapi tidak bisa diberlakukan mundur. Harga yang ditetapkan ulang pada tanggal yang sama dianggap koreksi, dan nilai lamanya tetap tercatat di jejak audit. Unit menerima harga baru setelah memperbarui data dari pusat di layar kasir.
+
 ### Pengadaan
 
 ![Pesanan pembelian yang diterima sebagian](docs/gambar/08-pengadaan.png)
@@ -71,6 +77,24 @@ Pengurus koperasi induk mencatat pemasok, membuat pesanan pembelian dari daftar 
 ![Pembuatan surat jalan dari gudang induk](docs/gambar/09-distribusi.png)
 
 Pengurus koperasi induk mengirim barang ke unit dengan surat jalan. Layar ini menampilkan stok setiap gudang induk, dan pengiriman ditolak jika stok tidak cukup. Barang diambil dari batch yang paling cepat kedaluwarsa lebih dulu. Di sisi unit, admin unit melihat surat jalan yang ditujukan ke unitnya, memeriksa barang yang datang, lalu mencatat penerimaan. Stok unit baru bertambah setelah penerimaan dicatat, dan satu surat jalan tidak bisa diterima dua kali.
+
+### Penjualan dan retur
+
+![Penjualan yang diretur sebagian](docs/gambar/14-retur-penjualan.png)
+
+Admin unit melihat penjualan unitnya per rentang tanggal dan mencatat retur sebagian dengan alasan yang wajib diisi. Barang yang diretur kembali ke stok gudang unit, dan uang yang dikembalikan dihitung sebanding dengan harga setelah diskon dan pajak. Pengurus koperasi induk melihat penjualan seluruh unit dan bisa membatalkan sisa transaksi. Kasir tidak bisa membatalkan penjualannya sendiri, dan penjualan tidak pernah dihapus.
+
+### Jatah stok unit
+
+![Jatah stok per unit dan keputusan pengajuan](docs/gambar/12-jatah-stok.png)
+
+Jatah berjalan adalah jumlah barang yang boleh dijual unit saat offline. Pengurus koperasi induk menetapkan batas tertinggi jatah setiap unit per barang. Unit mengajukan kenaikan jatah sampai batas itu, dan kenaikan baru berlaku setelah disetujui koperasi induk dari layar yang sama.
+
+### Stok opname
+
+![Hasil stok opname dengan selisih](docs/gambar/13-stok-opname.png)
+
+Admin unit menghitung fisik barang di gudangnya. Setelah opname dimulai, saldo sistem setiap barang dan batch dicatat. Hitungan boleh disimpan berkali-kali selama opname belum selesai. Saat diselesaikan, selisih terhadap saldo terkini dicatat sebagai koreksi stok, sehingga penjualan yang terjadi selama penghitungan tidak tertimpa.
 
 ### Tutup buku dan SHU
 
@@ -108,6 +132,8 @@ cp .env.example .env
 php artisan key:generate
 ```
 
+Zona waktu aplikasi diatur dengan `APP_TIMEZONE` dan bawaannya WIB (`Asia/Jakarta`) untuk semua provinsi, sehingga waktu transaksi dan batas tahun buku seragam.
+
 Buat database `kopdes_sistem` dan `kopdes_national` di MariaDB, lalu isi kredensialnya di `.env` pada variabel `DB_*` dan `KOPDES_NATIONAL_DB_*`. Setelah itu jalankan migrasi, impor data wilayah, buat admin nasional pertama, dan daftarkan database regional provinsi:
 
 ```bash
@@ -131,11 +157,11 @@ php artisan test
 
 Nama database nasional uji sudah diatur di `phpunit.xml`, sedangkan nama pengguna dan kata sandinya diambil dari `KOPDES_NATIONAL_DB_USERNAME` dan `KOPDES_NATIONAL_DB_PASSWORD` di `.env`. Pengguna tersebut perlu hak penuh pada kedua database uji. Tes cadangan juga memerlukan program `mariadb-dump`.
 
-Setiap push ke `main` dan `develop` serta setiap pull request menjalankan seluruh tes di GitHub Actions pada PHP 8.3, 8.4, dan 8.5 dengan MariaDB 10.11. Saat ini ada 333 tes dengan 1.427 asersi, termasuk skenario wajib seperti paket yang sama tidak boleh diimpor dua kali dan stok yang tidak boleh menjadi negatif akibat transaksi bersamaan.
+Setiap push ke `main` dan `develop` serta setiap pull request menjalankan seluruh tes di GitHub Actions pada PHP 8.3, 8.4, dan 8.5 dengan MariaDB 10.11. Saat ini ada 362 tes dengan 1.605 asersi, termasuk skenario wajib seperti paket yang sama tidak boleh diimpor dua kali dan stok yang tidak boleh menjadi negatif akibat transaksi bersamaan.
 
 ## Status pengerjaan
 
-Fitur dari tahap pertama sampai kesembilan di ROADMAP.md sudah dibangun di branch `develop`, tetapi uji beban, uji oleh pengguna, dan peluncuran resmi belum dilakukan. Aplikasi sudah mencakup kasir offline dan sinkronisasi, transfer paket dengan enkripsi, pengelolaan kunci manajer, API baca, diskon dan PPN, pembayaran non-tunai, rekonsiliasi, pengadaan dan distribusi, keanggotaan dan simpanan, akuntansi, tutup buku dan SHU, peta persebaran, ekspor CSV, jejak audit, dan cadangan harian.
+Fitur dari tahap pertama sampai kesembilan di ROADMAP.md sudah dibangun di branch `develop`, tetapi uji beban, uji oleh pengguna, dan peluncuran resmi belum dilakukan. Aplikasi sudah mencakup kasir offline dan sinkronisasi, transfer paket dengan enkripsi, pengelolaan kunci manajer, API baca, diskon dan PPN, pembayaran non-tunai, rekonsiliasi, produk dan harga, pengadaan dan distribusi, jatah stok, stok opname, retur penjualan, keanggotaan dan simpanan, akuntansi, tutup buku dan SHU, peta persebaran, ekspor CSV, jejak audit, dan cadangan harian.
 
 Untuk pemasangan di hosting, ikuti docs/DEPLOY.md. Prosedur cadangan dan pemulihan ada di docs/PEMULIHAN.md, catatan keamanan ada di AUDIT_KEAMANAN.md, rancangan database ada di DATABASE.md, dan panduan untuk setiap peran admin ada di PANDUAN_PENGGUNA.md.
 
