@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AnggotaController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DistribusiController;
 use App\Http\Controllers\KasirLokalController;
 use App\Http\Controllers\ImporPaketController;
 use App\Http\Controllers\KunciController;
@@ -67,4 +68,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/pengadaan/{organisasi}/{pesanan}', [PengadaanController::class, 'tampil'])->whereUuid(['organisasi', 'pesanan'])->name('pengadaan.tampil');
     Route::post('/pengadaan/{organisasi}/{pesanan}/terima', [PengadaanController::class, 'terima'])->whereUuid(['organisasi', 'pesanan'])->name('pengadaan.terima');
     Route::post('/pengadaan/{organisasi}/{pesanan}/batal', [PengadaanController::class, 'batal'])->whereUuid(['organisasi', 'pesanan'])->name('pengadaan.batal');
+
+    // Distribusi: induk mengirim surat jalan (distribusi.kelola), unit mencatat penerimaan (stok.terima).
+    Route::get('/distribusi', [DistribusiController::class, 'pilih'])->name('distribusi.pilih');
+    Route::get('/distribusi/{organisasi}', [DistribusiController::class, 'index'])->whereUuid('organisasi')->name('distribusi.daftar');
+    Route::post('/distribusi/{organisasi}', [DistribusiController::class, 'kirim'])->whereUuid('organisasi')->name('distribusi.kirim');
+    Route::get('/distribusi/{organisasi}/{surat}', [DistribusiController::class, 'tampil'])->whereUuid(['organisasi', 'surat'])->name('distribusi.tampil');
+    Route::post('/distribusi/{organisasi}/{surat}/terima', [DistribusiController::class, 'terima'])->whereUuid(['organisasi', 'surat'])->name('distribusi.terima');
 });
