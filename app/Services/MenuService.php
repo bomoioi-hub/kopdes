@@ -20,6 +20,52 @@ class MenuService
     }
 
     /**
+     * Kelompok menu di tampilan, mengikuti alur kerja koperasi. Kuncinya label menu dari untukPengguna().
+     */
+    private const TAMPILAN = [
+        'Laporan Nasional' => ['Laporan', 'landmark', 'Angka gabungan seluruh provinsi'],
+        'Laporan Regional' => ['Laporan', 'map', 'Penjualan dan stok per provinsi'],
+        'Laporan Keuangan' => ['Laporan', 'book-open-text', 'Neraca dan laba rugi koperasi induk'],
+        'Kasir Unit' => ['Toko', 'shopping-basket', 'Catat penjualan, tetap jalan saat offline'],
+        'Penjualan & Retur' => ['Toko', 'receipt', 'Riwayat penjualan, retur, dan pembatalan'],
+        'Produk & Harga' => ['Barang', 'tag', 'Daftar barang dan harga jual yang berlaku'],
+        'Pengadaan' => ['Barang', 'package-plus', 'Pesanan ke pemasok dan penerimaan gudang'],
+        'Distribusi' => ['Barang', 'truck', 'Surat jalan dari gudang induk ke unit'],
+        'Jatah Stok' => ['Barang', 'gauge', 'Batas jual unit dan pengajuan kenaikan'],
+        'Stok Opname' => ['Barang', 'clipboard-check', 'Hitung fisik gudang dan koreksi selisih'],
+        'Anggota & Simpanan' => ['Koperasi', 'users', 'Anggota unit dan saldo simpanannya'],
+        'Tutup Buku & SHU' => ['Koperasi', 'book-lock', 'Tutup tahun buku dan bagi SHU'],
+    ];
+
+    private const URUTAN_KELOMPOK = ['Laporan', 'Toko', 'Barang', 'Koperasi'];
+
+    /**
+     * Mengelompokkan menu untuk bilah samping dan beranda. Menu yang tidak dikenal masuk kelompok "Lainnya".
+     *
+     * @param  array<int, array{label: string, url: string}>  $menu
+     * @return array<int, array{judul: string, butir: array<int, array{label: string, url: string, ikon: string, keterangan: string}>}>
+     */
+    public static function kelompokkan(array $menu): array
+    {
+        $kelompok = [];
+
+        foreach ($menu as $item) {
+            [$judul, $ikon, $keterangan] = self::TAMPILAN[$item['label']] ?? ['Lainnya', 'chevron-right', ''];
+            $kelompok[$judul][] = $item + ['ikon' => $ikon, 'keterangan' => $keterangan];
+        }
+
+        $hasil = [];
+
+        foreach ([...self::URUTAN_KELOMPOK, 'Lainnya'] as $judul) {
+            if (isset($kelompok[$judul])) {
+                $hasil[] = ['judul' => $judul, 'butir' => $kelompok[$judul]];
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
      * @return array<int, array{label: string, url: string}>
      */
     public function untukPengguna(User $pengguna): array
