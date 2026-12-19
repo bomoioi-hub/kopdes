@@ -3,8 +3,8 @@
 @section('judul', 'Pesanan Pembelian')
 
 @section('konten')
-    <a href="{{ route('pengadaan.daftar', $organisasi->id) }}" class="small">&larr; Kembali ke daftar pesanan</a>
-    <div class="d-flex justify-content-between align-items-center mt-2 mb-1">
+    <div class="mb-2"><a href="{{ route('pengadaan.daftar', $organisasi->id) }}" class="small">&larr; Kembali ke daftar pesanan</a></div>
+    <div class="d-flex justify-content-between align-items-center mb-1">
         <h1 class="kp-judul mb-0">Pesanan ke {{ $pesanan->pemasok }}</h1>
         <span class="badge {{ $status[$pesanan->status][1] ?? 'bg-secondary' }}">{{ $status[$pesanan->status][0] ?? $pesanan->status }}</span>
     </div>

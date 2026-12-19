@@ -3,8 +3,8 @@
 @section('judul', 'Anggota '.$anggota->member_number)
 
 @section('konten')
-    <a href="{{ route('anggota.daftar', $organisasi->id) }}" class="small">&larr; Kembali ke daftar anggota</a>
-    <div class="d-flex justify-content-between align-items-center mt-2 mb-1">
+    <div class="mb-2"><a href="{{ route('anggota.daftar', $organisasi->id) }}" class="small">&larr; Kembali ke daftar anggota</a></div>
+    <div class="d-flex justify-content-between align-items-center mb-1">
         <h1 class="kp-judul mb-0">{{ $anggota->name }}</h1>
         @if ($anggota->status === 'aktif')
             <span class="badge bg-success">Aktif</span>
