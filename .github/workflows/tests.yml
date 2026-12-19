@@ -67,6 +67,8 @@ jobs:
           sudo apt-get update -q
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q mariadb-client
           mariadb-dump --version
+          # Klien MariaDB 11.x mewajibkan SSL, sedangkan server uji di CI tidak memakai SSL.
+          printf '[client]\nskip-ssl\n' > ~/.my.cnf
 
       - name: Prepare regional test database
         run: |
