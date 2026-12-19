@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\MenuService;
 use App\Services\RegionalCooperativeService;
 use Carbon\Carbon;
 use Database\Seeders\AccessSeeder;
@@ -145,5 +146,35 @@ class MenuDanLaporanTest extends TestCase
         $this->actingAs($nonaktif)->get('/dashboard')
             ->assertOk()
             ->assertDontSee(route('laporan.nasional'));
+    }
+
+    public function test_kepala_halaman_menampilkan_jejak_tingkat_organisasi_pengguna(): void
+    {
+        $unit = $this->akun('Unit Uji', 'admin_unit', 'organization', self::UJI_UNIT);
+
+        $this->actingAs($unit)->get('/dashboard')
+            ->assertOk()
+            ->assertSeeInOrder(['Sumatera Utara', 'Organisasi '.self::UJI_INDUK, 'Organisasi '.self::UJI_UNIT]);
+
+        $regional = $this->akun('Regional Sumut Uji', 'admin_regional', 'regional', '12');
+
+        $this->actingAs($regional)->get('/dashboard')->assertOk()->assertSee('Sumatera Utara');
+    }
+
+    public function test_menu_dikelompokkan_menurut_alur_kerja_tanpa_kehilangan_butir(): void
+    {
+        $menu = [
+            ['label' => 'Laporan Keuangan', 'url' => '/a'],
+            ['label' => 'Kasir Unit', 'url' => '/b'],
+            ['label' => 'Anggota & Simpanan', 'url' => '/c'],
+            ['label' => 'Produk & Harga', 'url' => '/d'],
+            ['label' => 'Menu Baru', 'url' => '/e'],
+        ];
+
+        $kelompok = MenuService::kelompokkan($menu);
+
+        $this->assertSame(['Laporan', 'Toko', 'Barang', 'Koperasi', 'Lainnya'], array_column($kelompok, 'judul'));
+        $this->assertSame(5, array_sum(array_map(fn ($k) => count($k['butir']), $kelompok)));
+        $this->assertSame('shopping-basket', $kelompok[1]['butir'][0]['ikon']);
     }
 }
