@@ -8,6 +8,7 @@ use App\Http\Controllers\ImporPaketController;
 use App\Http\Controllers\KunciController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengadaanController;
+use App\Http\Controllers\TutupBukuController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -75,4 +76,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/distribusi/{organisasi}', [DistribusiController::class, 'kirim'])->whereUuid('organisasi')->name('distribusi.kirim');
     Route::get('/distribusi/{organisasi}/{surat}', [DistribusiController::class, 'tampil'])->whereUuid(['organisasi', 'surat'])->name('distribusi.tampil');
     Route::post('/distribusi/{organisasi}/{surat}/terima', [DistribusiController::class, 'terima'])->whereUuid(['organisasi', 'surat'])->name('distribusi.terima');
+
+    // Tutup buku tahunan dan pembagian SHU (izin keuangan.tutup_buku).
+    Route::get('/tutup-buku', [TutupBukuController::class, 'pilih'])->name('tutup-buku.pilih');
+    Route::get('/tutup-buku/{organisasi}', [TutupBukuController::class, 'index'])->whereUuid('organisasi')->name('tutup-buku.daftar');
+    Route::post('/tutup-buku/{organisasi}', [TutupBukuController::class, 'tutup'])->whereUuid('organisasi')->name('tutup-buku.tutup');
+    Route::get('/tutup-buku/{organisasi}/{tahun}', [TutupBukuController::class, 'tampil'])->whereUuid('organisasi')->whereNumber('tahun')->name('tutup-buku.tampil');
 });
