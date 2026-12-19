@@ -1,0 +1,51 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\KasirLokalController;
+use App\Http\Controllers\ImporPaketController;
+use App\Http\Controllers\KunciController;
+use App\Http\Controllers\LaporanController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return redirect()->route('dashboard');
+});
+
+Route::get('/masuk', [AuthController::class, 'showLogin'])->middleware('guest')->name('login');
+// Batas percobaan login: 5 kali per menit per alamat, untuk menghambat tebak kata sandi.
+Route::post('/masuk', [AuthController::class, 'login'])->middleware(['guest', 'throttle:5,1']);
+Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware('auth')->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/lokal/kasir', [KasirLokalController::class, 'index'])->name('lokal.kasir');
+    Route::post('/lokal/kasir/jual', [KasirLokalController::class, 'jual'])->name('lokal.kasir.jual');
+    Route::post('/lokal/kasir/segarkan', [KasirLokalController::class, 'segarkan'])->name('lokal.kasir.segarkan');
+    Route::post('/lokal/kasir/sinkron', [KasirLokalController::class, 'sinkron'])->name('lokal.kasir.sinkron');
+
+    Route::get('/impor/{organisasi}', [ImporPaketController::class, 'index'])
+        ->whereUuid('organisasi')->name('impor.daftar');
+    Route::get('/impor/{organisasi}/{paket}', [ImporPaketController::class, 'tandaTerima'])
+        ->whereUuid(['organisasi', 'paket'])->name('impor.tanda-terima');
+
+    Route::get('/kunci/{organisasi}', [KunciController::class, 'index'])
+        ->whereUuid('organisasi')->name('kunci.daftar');
+    Route::post('/kunci/{organisasi}/cabut', [KunciController::class, 'cabut'])
+        ->whereUuid('organisasi')->name('kunci.cabut');
+    Route::post('/kunci/{organisasi}/bukti', [KunciController::class, 'simpanBukti'])
+        ->whereUuid('organisasi')->name('kunci.bukti');
+
+    Route::get('/laporan/nasional', [LaporanController::class, 'nasional'])->name('laporan.nasional');
+    Route::get('/laporan/regional', [LaporanController::class, 'regionalDaftar'])->name('laporan.regional');
+    Route::get('/laporan/regional/{provinsi}', [LaporanController::class, 'regional'])
+        ->whereAlphaNumeric('provinsi')->name('laporan.regional.tampil');
+    Route::get('/laporan/nasional/csv', [LaporanController::class, 'nasionalCsv'])->name('laporan.nasional.csv');
+    Route::get('/laporan/regional/{provinsi}/csv', [LaporanController::class, 'regionalCsv'])->name('laporan.regional.csv');
+    Route::get('/laporan/regional/{provinsi}/peta', [LaporanController::class, 'peta'])->name('laporan.regional.peta');
+    Route::get('/laporan/keuangan', [LaporanController::class, 'keuanganDaftar'])->name('laporan.keuangan');
+    Route::get('/laporan/keuangan/{organisasi}', [LaporanController::class, 'keuangan'])
+        ->whereUuid('organisasi')->name('laporan.keuangan.tampil');
+});

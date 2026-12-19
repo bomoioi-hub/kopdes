@@ -1,0 +1,27 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Koordinat lokasi koperasi untuk peta persebaran. Kosong jika belum diisi, dan koperasi tanpa koordinat
+ * tidak tampil di peta.
+ */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('cooperatives', function (Blueprint $table) {
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('cooperatives', function (Blueprint $table) {
+            $table->dropColumn(['latitude', 'longitude']);
+        });
+    }
+};

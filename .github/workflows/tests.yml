@@ -1,0 +1,91 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+  schedule:
+    - cron: '0 0 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: true
+      matrix:
+        php: [8.3, 8.4, 8.5]
+
+    name: PHP ${{ matrix.php }}
+
+    # Tes KOPDES memakai database nasional dan regional di MariaDB.
+    # Demi keamanan, tes hanya mau berjalan di database yang namanya berakhiran _test.
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: kopdes_national_test
+          MARIADB_USER: kopdes
+          MARIADB_PASSWORD: rahasia
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      KOPDES_NATIONAL_DB_HOST: 127.0.0.1
+      KOPDES_NATIONAL_DB_PORT: 3306
+      KOPDES_NATIONAL_DB_DATABASE: kopdes_national_test
+      KOPDES_NATIONAL_DB_USERNAME: kopdes
+      KOPDES_NATIONAL_DB_PASSWORD: rahasia
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, pdo_mysql
+          coverage: none
+
+      - name: Install MariaDB client
+        # Fitur cadangan memakai mariadb-dump; mysqldump bawaan runner (MySQL 8) tidak cocok untuk MariaDB.
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q mariadb-client
+          mariadb-dump --version
+          # Klien MariaDB 11.x mewajibkan SSL, sedangkan server uji di CI tidak memakai SSL.
+          printf '[client]\nskip-ssl\n' > ~/.my.cnf
+
+      - name: Prepare regional test database
+        run: |
+          mariadb --protocol=tcp -h 127.0.0.1 -P 3306 -uroot -proot -e "
+            CREATE DATABASE IF NOT EXISTS kopdes_regional_test;
+            GRANT ALL PRIVILEGES ON kopdes_national_test.* TO 'kopdes'@'%';
+            GRANT ALL PRIVILEGES ON kopdes_regional_test.* TO 'kopdes'@'%';
+            FLUSH PRIVILEGES;"
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Copy environment file
+        run: cp .env.example .env
+
+      - name: Generate app key
+        run: php artisan key:generate
+
+      - name: Execute tests
+        run: php artisan test
