@@ -18,6 +18,8 @@ Setiap orang hanya melihat menu dan data sesuai perannya. Kasir di sebuah unit, 
 
 Tangkapan layar berikut dibuat dari database demo dengan data karangan, bukan data koperasi sungguhan. Data demo berisi dua koperasi induk di Kabupaten Deli Serdang, Sumatera Utara, masing-masing dengan satu unit desa, lima jenis barang kebutuhan pokok, sekitar 150 transaksi penjualan selama dua minggu, dan dua belas anggota beserta simpanannya. Semua angka dicatat lewat layanan aplikasi yang sebenarnya (pembelian, penerimaan barang, surat jalan ke unit, penjualan, dan setoran simpanan), sehingga laporan yang tampil adalah hasil perhitungan aplikasi itu sendiri.
 
+Tampilannya mengambil suasana buku kas koperasi: permukaan netral hangat, satu warna aksen hijau tua, dan angka rupiah dalam huruf mono tabular supaya digit setiap baris sejajar. Menu ada di bilah samping dan dikelompokkan menurut alur kerja (Laporan, Toko, Barang, Koperasi). Di kepala setiap halaman tampil jejak tingkat organisasi pengguna, misalnya Sumatera Utara › Kopdes Maju Bersama › Unit Sei Rotan, supaya pengguna selalu tahu di tingkat mana ia bekerja. Huruf Source Sans 3 dan IBM Plex Mono (lisensi OFL) serta ikon Lucide (lisensi ISC) disimpan di dalam aplikasi, jadi tampilan tetap utuh di hosting yang membatasi akses ke luar.
+
 ### Halaman masuk
 
 ![Halaman masuk](docs/gambar/01-halaman-masuk.png)
@@ -28,7 +30,7 @@ Semua pengguna masuk lewat halaman yang sama dengan email dan kata sandi. Percob
 
 ![Beranda admin nasional](docs/gambar/02-beranda.png)
 
-Setelah masuk, pengguna diarahkan ke beranda yang hanya menampilkan menu yang boleh dibuka oleh perannya. Admin nasional mendapat Laporan Nasional, admin regional mendapat Laporan Regional untuk provinsinya, pengurus koperasi induk mendapat Laporan Keuangan, Produk & Harga, Pengadaan, Distribusi, Penjualan & Retur, Jatah Stok, serta Tutup Buku & SHU, dan admin unit mendapat Kasir Unit, Anggota & Simpanan, Distribusi, Penjualan & Retur, Stok Opname, serta Jatah Stok. Menu hanya memudahkan navigasi. Pemeriksaan izin yang sebenarnya tetap dilakukan oleh setiap halaman dan layanan, sehingga menebak alamat halaman tidak akan membuka data di luar wewenang.
+Setelah masuk, pengguna diarahkan ke beranda yang hanya menampilkan menu yang boleh dibuka oleh perannya, dikelompokkan bersama keterangan singkat tiap menu. Admin nasional mendapat Laporan Nasional, admin regional mendapat Laporan Regional untuk provinsinya, pengurus koperasi induk mendapat Laporan Keuangan, Produk & Harga, Pengadaan, Distribusi, Penjualan & Retur, Jatah Stok, serta Tutup Buku & SHU, dan admin unit mendapat Kasir Unit, Anggota & Simpanan, Distribusi, Penjualan & Retur, Stok Opname, serta Jatah Stok. Menu hanya memudahkan navigasi. Pemeriksaan izin yang sebenarnya tetap dilakukan oleh setiap halaman dan layanan, sehingga menebak alamat halaman tidak akan membuka data di luar wewenang.
 
 ### Laporan nasional
 
@@ -52,7 +54,7 @@ Pengurus koperasi induk melihat neraca dan laba rugi koperasinya. Pembukuan mema
 
 ![Kasir unit](docs/gambar/06-kasir-unit.png)
 
-Kasir di unit desa mencatat penjualan di komputer lokal unit, sehingga tetap bisa berjualan ketika internet mati. Jumlah yang bisa dijual dibatasi oleh sisa jatah yang ditetapkan koperasi induk. Diskon hanya boleh diberikan oleh manajer unit, paling banyak 50 persen dari subtotal, dengan alasan yang wajib diisi dan tercatat di log. Pembayaran bisa tunai, transfer, atau QRIS. Tombol Perbarui data dari pusat mengambil daftar barang, harga, dan jatah terbaru, sedangkan tombol Kirim penjualan tertunda mengirim transaksi offline ke database regional ketika koneksi kembali.
+Kasir di unit desa mencatat penjualan di komputer lokal unit, sehingga tetap bisa berjualan ketika internet mati. Jumlah yang bisa dijual dibatasi oleh sisa jatah yang ditetapkan koperasi induk. Diskon hanya boleh diberikan oleh manajer unit, paling banyak 50 persen dari subtotal, dengan alasan yang wajib diisi dan tercatat di log. Pembayaran bisa tunai, transfer, atau QRIS. Di sisi kanan, nota belanja menghitung subtotal, diskon, total, dan kembalian selagi kasir mengisi jumlah barang. Nota itu hanya pratinjau; total yang sah tetap dihitung server saat penjualan dicatat. Tombol Perbarui data dari pusat mengambil daftar barang, harga, dan jatah terbaru, sedangkan tombol Kirim penjualan tertunda mengirim transaksi offline ke database regional ketika koneksi kembali.
 
 ### Anggota dan simpanan
 
