@@ -121,7 +121,7 @@ class AkuntansiLaporanTest extends TestCase
         );
     }
 
-    private function neraca(User $siapa = null): array
+    private function neraca(?User $siapa = null): array
     {
         return app(LaporanKeuanganService::class)->neraca($siapa ?? $this->induk, $this->koneksi, $this->koperasi, '2026-12-05');
     }
