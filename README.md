@@ -1,8 +1,8 @@
+<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/22dc6b3f-cde9-4f14-976b-3462716813aa" />
+
 # KOPDES POS
 
-[![Tests](https://github.com/bomoioi-hub/kopdes/actions/workflows/tests.yml/badge.svg?branch=develop)](https://github.com/bomoioi-hub/kopdes/actions/workflows/tests.yml)
-
-![Laporan nasional KOPDES POS](docs/gambar/03-laporan-nasional.png)
+[![Tests](https://github.com/bomoioi-hub/kopdes/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/bomoioi-hub/kopdes/actions/workflows/tests.yml)
 
 KOPDES POS adalah aplikasi untuk membantu koperasi desa dan kelurahan di Indonesia mengelola kegiatan hariannya. Aplikasi ini mencakup kasir (point of sale), stok barang, pembelian, distribusi barang ke unit, data anggota, simpanan, dan pembukuan keuangan. Data dari setiap unit juga bisa dikumpulkan secara berjenjang sampai ke tingkat provinsi dan nasional, sehingga pemerintah dan pengurus koperasi bisa melihat gambaran besar tanpa harus meminta laporan satu per satu.
 
