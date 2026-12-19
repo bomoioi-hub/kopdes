@@ -40,6 +40,10 @@ class StockAllocationService
             throw new InvalidArgumentException('Batas tidak boleh negatif.');
         }
 
+        if (! $db->table('products')->where('id', $productId)->where('cooperative_id', $cooperativeId)->exists()) {
+            throw new InvalidArgumentException('Produk tidak ditemukan di koperasi ini.');
+        }
+
         $alokasi = $this->ambilAtauBuatAlokasi($db, $cooperativeId, $unitId, $productId);
 
         if ($batas < (float) $alokasi->allocated_quantity) {

@@ -147,6 +147,9 @@ class TutupBukuTest extends TestCase
 
     private function tutup(int $tahun = 2026, ?User $siapa = null): array
     {
+        // Tutup buku dijalankan setelah tahun 2026 berakhir.
+        Carbon::setTestNow('2027-01-05 09:00:00');
+
         return app(TutupBukuService::class)->tutup($siapa ?? $this->induk, $this->koneksi, $this->koperasi, $tahun);
     }
 
@@ -163,11 +166,16 @@ class TutupBukuTest extends TestCase
         $this->assertSame(1600.0, (float) $hasil['shu']['cadangan']);
         $this->assertSame(200.0, (float) $hasil['shu']['pengurus_pengawas']);
 
-        $neraca = app(LaporanKeuanganService::class)->neraca($this->induk, $this->koneksi, $this->koperasi, '2026-12-05');
+        // Per akhir tahun yang ditutup, laba sudah dipindahkan seluruhnya sehingga laba tahun berjalan nol.
+        $neraca = app(LaporanKeuanganService::class)->neraca($this->induk, $this->koneksi, $this->koperasi, '2026-12-31');
 
         $this->assertSame(0.0, $neraca['laba_tahun_berjalan']);
         $this->assertSame(184000.0, $neraca['total_aset']);
         $this->assertTrue($neraca['seimbang']);
+
+        // Penutupan dilakukan Januari 2027, tetapi jurnal penutupnya bertanggal akhir tahun 2026.
+        $tanggal = DB::connection($this->koneksi)->table('journal_entries')->where('reference', 'TUTUP:2026')->value('entry_date');
+        $this->assertSame('2026-12-31', substr((string) $tanggal, 0, 10));
     }
 
     public function test_laba_rugi_tahun_yang_sudah_ditutup_tetap_menampilkan_angka_sebenarnya(): void
@@ -222,6 +230,13 @@ class TutupBukuTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         $this->tutup(2027);
+    }
+
+    public function test_tahun_berjalan_tidak_bisa_ditutup_sebelum_berakhir(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        app(TutupBukuService::class)->tutup($this->induk, $this->koneksi, $this->koperasi, 2026);
     }
 
     public function test_tutup_buku_tanpa_transaksi_tidak_membagi_shu(): void

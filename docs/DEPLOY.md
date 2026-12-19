@@ -10,6 +10,8 @@ Aplikasi membutuhkan PHP 8.3 atau lebih baru dengan ekstensi pdo_mysql, sodium, 
 
 Unggah kode ke server, lalu pasang dependensi produksi dengan `composer install --no-dev --optimize-autoloader`. Salin `.env.example` menjadi `.env`, lalu isi nilai yang sesuai: `APP_URL` dengan alamat HTTPS, kredensial database, `KOPDES_CADANGAN_FOLDER` yang berada di luar folder publik, dan `KOPDES_TRUSTED_PROXIES` jika ada reverse proxy di depan aplikasi.
 
+Zona waktu aplikasi diatur dengan `APP_TIMEZONE`, bawaannya `Asia/Jakarta` (WIB). Zona ini dipakai untuk semua provinsi, termasuk wilayah WITA dan WIT, supaya waktu transaksi dan batas tahun buku seragam di seluruh database. Tentukan zona ini sebelum ada data dan jangan diubah sesudahnya, karena waktu yang sudah tersimpan tidak ikut dikonversi.
+
 Buat kunci aplikasi dengan `php artisan key:generate` sekali saja. Kunci ini dipakai untuk mengenkripsi kredensial database regional, jadi jangan pernah menggantinya setelah ada data, dan simpan salinannya di tempat yang aman di luar server.
 
 Siapkan tiga database MariaDB dengan pengguna masing-masing. Database `kopdes_sistem` dipakai framework untuk sesi, cache, dan antrean. Database `kopdes_national` berisi akun, peran, dan registri. Pengguna `kopdes_nasional` hanya perlu hak penuh pada database `kopdes_national` dan database regional yang akan dibuat, bukan hak root.

@@ -73,7 +73,7 @@ class MenuDanLaporanTest extends TestCase
 
         $this->actingAs($admin)->get('/dashboard')
             ->assertOk()
-            ->assertSee('Pilih laporan di menu atas')
+            ->assertSee('Menu yang tampil sesuai izin akun Anda')
             ->assertDontSee('belum memiliki menu');
     }
 
@@ -87,7 +87,7 @@ class MenuDanLaporanTest extends TestCase
             ->assertSee('Tersedia');
     }
 
-    public function test_admin_unit_hanya_mendapat_menu_kasir_dan_ditolak_dari_laporan(): void
+    public function test_admin_unit_tidak_mendapat_menu_laporan_dan_ditolak_dari_laporan(): void
     {
         $unit = $this->akun('Unit Uji', 'admin_unit', 'organization', self::UJI_UNIT);
 

@@ -46,6 +46,38 @@ class MenuService
             $menu[] = ['label' => 'Kasir Unit', 'url' => route('lokal.kasir')];
         }
 
+        if ($this->cakupanDenganIzin($pengguna, 'organization', 'anggota.kelola') !== []) {
+            $menu[] = ['label' => 'Anggota & Simpanan', 'url' => route('anggota.pilih')];
+        }
+
+        if ($this->cakupanDenganIzin($pengguna, 'organization', 'produk.kelola') !== []) {
+            $menu[] = ['label' => 'Produk & Harga', 'url' => route('produk.pilih')];
+        }
+
+        if ($this->cakupanDenganIzin($pengguna, 'organization', 'pengadaan.kelola') !== []) {
+            $menu[] = ['label' => 'Pengadaan', 'url' => route('pengadaan.pilih')];
+        }
+
+        if ($this->organisasiDenganIzin($pengguna, ['distribusi.kelola', 'stok.terima']) !== []) {
+            $menu[] = ['label' => 'Distribusi', 'url' => route('distribusi.pilih')];
+        }
+
+        if ($this->organisasiDenganIzin($pengguna, ['penjualan.retur', 'penjualan.batalkan']) !== []) {
+            $menu[] = ['label' => 'Penjualan & Retur', 'url' => route('penjualan.pilih')];
+        }
+
+        if ($this->cakupanDenganIzin($pengguna, 'organization', 'stok.opname') !== []) {
+            $menu[] = ['label' => 'Stok Opname', 'url' => route('opname.pilih')];
+        }
+
+        if ($this->organisasiDenganIzin($pengguna, ['batas.tetapkan', 'stok.setujui_kenaikan_jatah', 'stok.ajukan_kenaikan_jatah']) !== []) {
+            $menu[] = ['label' => 'Jatah Stok', 'url' => route('jatah.pilih')];
+        }
+
+        if ($this->cakupanDenganIzin($pengguna, 'organization', 'keuangan.tutup_buku') !== []) {
+            $menu[] = ['label' => 'Tutup Buku & SHU', 'url' => route('tutup-buku.pilih')];
+        }
+
         return $menu;
     }
 
@@ -75,6 +107,27 @@ class MenuService
         }
 
         return $this->cakupanDenganIzin($pengguna, 'organization', 'keuangan.lihat');
+    }
+
+    /**
+     * Id organisasi tempat pengguna memiliki salah satu izin yang diminta secara langsung.
+     *
+     * @param  array<int, string>  $izin
+     * @return array<int, string>
+     */
+    public function organisasiDenganIzin(User $pengguna, array $izin): array
+    {
+        if ($pengguna->status !== 'aktif') {
+            return [];
+        }
+
+        $hasil = [];
+
+        foreach ($izin as $i) {
+            $hasil = array_merge($hasil, $this->cakupanDenganIzin($pengguna, 'organization', $i));
+        }
+
+        return array_values(array_unique($hasil));
     }
 
     /**

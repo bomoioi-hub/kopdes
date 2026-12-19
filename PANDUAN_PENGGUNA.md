@@ -2,7 +2,7 @@
 
 Panduan ini menjelaskan apa yang boleh dan tidak boleh dilakukan oleh setiap jenis admin. Ada empat peran: admin nasional, admin regional, admin koperasi induk, dan admin unit. Setiap peran hanya bisa melihat dan mengubah data sesuai wilayah dan lingkupnya. Aturan ini diterapkan oleh sistem, bukan hanya oleh kebijakan tertulis, sehingga admin tidak bisa melampaui batasnya walaupun ingin.
 
-Sebelum membaca bagian peran masing-masing, perlu dipahami satu hal. Sebagian besar fitur di KOPDES POS dijalankan sebagai layanan di belakang layar dan lewat perintah di server. Antarmuka web yang sudah tersedia adalah beranda sesuai peran, laporan nasional, laporan regional beserta peta persebaran dan ekspor CSV, laporan keuangan, kasir unit, layar kunci manajer, dan daftar impor paket. Bagian berikut menjelaskan apa yang dirancang untuk dilakukan setiap peran, termasuk fitur yang belum punya layar sendiri.
+Sebelum membaca bagian peran masing-masing, perlu dipahami satu hal. Sebagian besar fitur di KOPDES POS dijalankan sebagai layanan di belakang layar dan lewat perintah di server. Antarmuka web yang sudah tersedia adalah beranda sesuai peran, laporan nasional, laporan regional beserta peta persebaran dan ekspor CSV, laporan keuangan, kasir unit, anggota dan simpanan, produk dan harga, pengadaan, distribusi dan penerimaan barang, penjualan dan retur, jatah stok, stok opname, tutup buku dan SHU, layar kunci manajer, dan daftar impor paket. Bagian berikut menjelaskan apa yang dirancang untuk dilakukan setiap peran, termasuk fitur yang belum punya layar sendiri.
 
 ## Tampilan layar yang sudah ada
 
@@ -14,7 +14,7 @@ Halaman masuk berisi dua kolom, yaitu email dan kata sandi, serta tombol Masuk. 
 
 ![Beranda admin nasional](docs/gambar/02-beranda.png)
 
-Admin nasional mendapat menu Laporan Nasional, admin regional mendapat Laporan Regional, admin koperasi induk mendapat Laporan Keuangan, dan admin unit mendapat Kasir Unit. Tombol Keluar di pojok atas mengakhiri sesi.
+Admin nasional mendapat menu Laporan Nasional, admin regional mendapat Laporan Regional, admin koperasi induk mendapat Laporan Keuangan, Produk & Harga, Pengadaan, Distribusi, Penjualan & Retur, Jatah Stok, dan Tutup Buku & SHU, dan admin unit mendapat Kasir Unit, Anggota & Simpanan, Distribusi, Penjualan & Retur, Stok Opname, dan Jatah Stok. Tombol Keluar di pojok atas mengakhiri sesi.
 
 ![Laporan nasional](docs/gambar/03-laporan-nasional.png)
 
@@ -23,6 +23,22 @@ Admin nasional mendapat menu Laporan Nasional, admin regional mendapat Laporan R
 ![Laporan keuangan koperasi induk](docs/gambar/05-laporan-keuangan.png)
 
 ![Kasir unit](docs/gambar/06-kasir-unit.png)
+
+![Anggota dan simpanan](docs/gambar/07-anggota-simpanan.png)
+
+![Pengadaan](docs/gambar/08-pengadaan.png)
+
+![Distribusi](docs/gambar/09-distribusi.png)
+
+![Tutup buku dan SHU](docs/gambar/10-tutup-buku.png)
+
+![Produk dan harga](docs/gambar/11-produk-harga.png)
+
+![Jatah stok](docs/gambar/12-jatah-stok.png)
+
+![Stok opname](docs/gambar/13-stok-opname.png)
+
+![Retur penjualan](docs/gambar/14-retur-penjualan.png)
 
 ## Masuk ke sistem
 
@@ -50,7 +66,7 @@ Admin koperasi induk mengelola satu koperasi dan membawahi unit-unitnya. Peran i
 
 Ketiga, admin koperasi induk membentuk admin unit di setiap desa atau kelurahan yang berada di bawahnya. Keempat, admin koperasi induk dapat membatalkan seluruh transaksi penjualan di unit yang berada di bawahnya. Pembatalan ini tidak bisa dilakukan oleh kasir atas transaksinya sendiri. Kelima, admin koperasi induk menyetujui atau menolak pengajuan kenaikan jatah stok dari unit, dan menetapkan batas tertinggi jatah yang boleh diajukan unit.
 
-Admin koperasi induk bisa melihat neraca dan laporan laba rugi koperasinya, serta ringkasan simpanan dan jumlah anggota. Pada akhir tahun, admin koperasi induk menutup buku, yang memindahkan pendapatan dan beban ke SHU tahun berjalan, lalu membagi SHU sesuai persentase yang ditetapkan dalam AD/ART.
+Admin koperasi induk bisa melihat neraca dan laporan laba rugi koperasinya, serta ringkasan simpanan dan jumlah anggota. Setelah tahun buku berakhir, admin koperasi induk menutup buku tahun itu dari layar Tutup Buku & SHU. Penutupan memindahkan pendapatan dan beban ke SHU dengan jurnal bertanggal 31 Desember, lalu membagi SHU sesuai persentase yang ditetapkan dalam AD/ART. Tahun yang sedang berjalan tidak bisa ditutup.
 
 Ada satu batasan penting yang perlu dipahami. Admin koperasi induk tidak bisa mengubah stok di gudang unit, baik saat unit online maupun offline. Admin koperasi induk juga tidak bisa mencatat transaksi simpanan atau mendaftarkan anggota. Pendaftaran anggota dan transaksi simpanan hanya dilakukan oleh admin unit. Peran induk hanya melihat dan memberi persetujuan, sesuai keputusan bahwa koperasi pusat tidak merubah stok unit.
 
@@ -74,6 +90,6 @@ Jika Anda merasa punya izin yang berlebihan, atau tidak punya izin yang dibutuhk
 
 ## Yang belum tersedia pada versi ini
 
-Autentikasi dua faktor untuk peran keuangan dijadwalkan untuk versi berikutnya. Jejak audit untuk tindakan sensitif, pembatasan percobaan masuk per akun, dan kebijakan kata sandi sudah diterapkan, begitu pula kasir offline dan transfer paket lewat flashdisk. Sebagian fitur, seperti pengadaan, distribusi, keanggotaan, dan tutup buku, belum punya layar web sendiri dan masih dijalankan lewat layanan atau perintah di server.
+Autentikasi dua faktor untuk peran keuangan dijadwalkan untuk versi berikutnya. Jejak audit untuk tindakan sensitif, pembatasan percobaan masuk per akun, dan kebijakan kata sandi sudah diterapkan, begitu pula kasir offline dan transfer paket lewat flashdisk. Fungsi administrasi dan penyiapan, yaitu pengelolaan akun dan peran, pendaftaran koperasi, unit, dan gudang, impor data wilayah, penerbitan token API, dan rekonsiliasi, belum punya layar web dan masih dijalankan lewat perintah di server.
 
 Persentase pembagian SHU di dalam sistem masih berupa contoh, karena pembagian yang sebenarnya mengikuti AD/ART setiap koperasi. Metode penilaian persediaan untuk HPP juga masih menggunakan harga beli terakhir, bukan FIFO atau rata-rata bergerak. Keduanya perlu dikonfirmasi sebelum dipakai untuk koperasi sungguhan.
