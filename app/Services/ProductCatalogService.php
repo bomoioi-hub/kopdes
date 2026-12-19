@@ -131,6 +131,19 @@ class ProductCatalogService
             throw new InvalidArgumentException('Produk tidak ditemukan di koperasi ini.');
         }
 
+        // Satu produk hanya punya satu harga per tanggal berlaku. Menetapkan ulang harga untuk tanggal yang sama
+        // berarti mengoreksinya, sehingga nilai lama diganti. Pencatatan jejak audit dilakukan oleh pemanggil.
+        $ada = $db->table('product_prices')
+            ->where('product_id', $productId)
+            ->whereDate('effective_from', $berlakuDari)
+            ->value('id');
+
+        if ($ada !== null) {
+            $db->table('product_prices')->where('id', $ada)->update(['price' => $harga, 'updated_at' => now()]);
+
+            return (int) $ada;
+        }
+
         return $db->table('product_prices')->insertGetId([
             'product_id' => $productId,
             'price' => $harga,
