@@ -3,8 +3,8 @@
 @section('judul', 'Surat Jalan')
 
 @section('konten')
-    <a href="{{ route('distribusi.daftar', $organisasi->id) }}" class="small">&larr; Kembali ke daftar surat jalan</a>
-    <div class="d-flex justify-content-between align-items-center mt-2 mb-1">
+    <div class="mb-2"><a href="{{ route('distribusi.daftar', $organisasi->id) }}" class="small">&larr; Kembali ke daftar surat jalan</a></div>
+    <div class="d-flex justify-content-between align-items-center mb-1">
         <h1 class="kp-judul mb-0">Surat Jalan No. {{ strtoupper(substr($surat->id, 0, 8)) }}</h1>
         @if ($surat->status === 'diterima')
             <span class="badge bg-success">Diterima</span>

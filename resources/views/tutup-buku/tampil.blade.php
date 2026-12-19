@@ -3,8 +3,8 @@
 @section('judul', 'SHU '.$periode->year)
 
 @section('konten')
-    <a href="{{ route('tutup-buku.daftar', $organisasi->id) }}" class="small">&larr; Kembali ke tutup buku</a>
-    <h1 class="kp-judul mt-2 mb-1">SHU Tahun {{ $periode->year }}</h1>
+    <div class="mb-2"><a href="{{ route('tutup-buku.daftar', $organisasi->id) }}" class="small">&larr; Kembali ke tutup buku</a></div>
+    <h1 class="kp-judul mb-1">SHU Tahun {{ $periode->year }}</h1>
     <p class="text-muted">{{ $organisasi->name }} · ditutup {{ \Illuminate\Support\Carbon::parse($periode->closed_at)->format('d/m/Y H:i') }} oleh {{ $penutup ?? '-' }}</p>
 
     @if (session('sukses'))
