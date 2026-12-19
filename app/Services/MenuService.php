@@ -50,6 +50,10 @@ class MenuService
             $menu[] = ['label' => 'Anggota & Simpanan', 'url' => route('anggota.pilih')];
         }
 
+        if ($this->cakupanDenganIzin($pengguna, 'organization', 'pengadaan.kelola') !== []) {
+            $menu[] = ['label' => 'Pengadaan', 'url' => route('pengadaan.pilih')];
+        }
+
         return $menu;
     }
 

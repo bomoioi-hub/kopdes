@@ -6,6 +6,7 @@ use App\Http\Controllers\KasirLokalController;
 use App\Http\Controllers\ImporPaketController;
 use App\Http\Controllers\KunciController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\PengadaanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -57,4 +58,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/anggota/{organisasi}/{anggota}', [AnggotaController::class, 'tampil'])->whereUuid(['organisasi', 'anggota'])->name('anggota.tampil');
     Route::post('/anggota/{organisasi}/{anggota}/simpanan', [AnggotaController::class, 'catatSimpanan'])->whereUuid(['organisasi', 'anggota'])->name('anggota.simpanan');
     Route::post('/anggota/{organisasi}/{anggota}/nonaktifkan', [AnggotaController::class, 'nonaktifkan'])->whereUuid(['organisasi', 'anggota'])->name('anggota.nonaktifkan');
+
+    // Pengadaan koperasi induk (izin pengadaan.kelola).
+    Route::get('/pengadaan', [PengadaanController::class, 'pilih'])->name('pengadaan.pilih');
+    Route::get('/pengadaan/{organisasi}', [PengadaanController::class, 'index'])->whereUuid('organisasi')->name('pengadaan.daftar');
+    Route::post('/pengadaan/{organisasi}', [PengadaanController::class, 'simpan'])->whereUuid('organisasi')->name('pengadaan.simpan');
+    Route::post('/pengadaan/{organisasi}/pemasok', [PengadaanController::class, 'simpanPemasok'])->whereUuid('organisasi')->name('pengadaan.pemasok');
+    Route::get('/pengadaan/{organisasi}/{pesanan}', [PengadaanController::class, 'tampil'])->whereUuid(['organisasi', 'pesanan'])->name('pengadaan.tampil');
+    Route::post('/pengadaan/{organisasi}/{pesanan}/terima', [PengadaanController::class, 'terima'])->whereUuid(['organisasi', 'pesanan'])->name('pengadaan.terima');
+    Route::post('/pengadaan/{organisasi}/{pesanan}/batal', [PengadaanController::class, 'batal'])->whereUuid(['organisasi', 'pesanan'])->name('pengadaan.batal');
 });
