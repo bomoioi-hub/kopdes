@@ -9,6 +9,7 @@ use App\Http\Controllers\JatahStokController;
 use App\Http\Controllers\KunciController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengadaanController;
+use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\StokOpnameController;
 use App\Http\Controllers\TutupBukuController;
@@ -103,6 +104,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/opname/{organisasi}/{opname}', [StokOpnameController::class, 'tampil'])->whereUuid(['organisasi', 'opname'])->name('opname.tampil');
     Route::post('/opname/{organisasi}/{opname}/hitung', [StokOpnameController::class, 'hitung'])->whereUuid(['organisasi', 'opname'])->name('opname.hitung');
     Route::post('/opname/{organisasi}/{opname}/selesai', [StokOpnameController::class, 'selesai'])->whereUuid(['organisasi', 'opname'])->name('opname.selesai');
+
+    // Penjualan, retur sebagian (unit, penjualan.retur), dan pembatalan (induk, penjualan.batalkan).
+    Route::get('/penjualan', [PenjualanController::class, 'pilih'])->name('penjualan.pilih');
+    Route::get('/penjualan/{organisasi}', [PenjualanController::class, 'index'])->whereUuid('organisasi')->name('penjualan.daftar');
+    Route::get('/penjualan/{organisasi}/{penjualan}', [PenjualanController::class, 'tampil'])->whereUuid(['organisasi', 'penjualan'])->name('penjualan.tampil');
+    Route::post('/penjualan/{organisasi}/{penjualan}/retur', [PenjualanController::class, 'simpanRetur'])->whereUuid(['organisasi', 'penjualan'])->name('penjualan.retur');
+    Route::post('/penjualan/{organisasi}/{penjualan}/batal', [PenjualanController::class, 'batal'])->whereUuid(['organisasi', 'penjualan'])->name('penjualan.batal');
 
     // Tutup buku tahunan dan pembagian SHU (izin keuangan.tutup_buku).
     Route::get('/tutup-buku', [TutupBukuController::class, 'pilih'])->name('tutup-buku.pilih');
