@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnggotaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KasirLokalController;
 use App\Http\Controllers\ImporPaketController;
@@ -48,4 +49,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/laporan/keuangan', [LaporanController::class, 'keuanganDaftar'])->name('laporan.keuangan');
     Route::get('/laporan/keuangan/{organisasi}', [LaporanController::class, 'keuangan'])
         ->whereUuid('organisasi')->name('laporan.keuangan.tampil');
+
+    // Keanggotaan dan simpanan di unit (izin anggota.kelola).
+    Route::get('/anggota', [AnggotaController::class, 'pilih'])->name('anggota.pilih');
+    Route::get('/anggota/{organisasi}', [AnggotaController::class, 'index'])->whereUuid('organisasi')->name('anggota.daftar');
+    Route::post('/anggota/{organisasi}', [AnggotaController::class, 'simpan'])->whereUuid('organisasi')->name('anggota.simpan');
+    Route::get('/anggota/{organisasi}/{anggota}', [AnggotaController::class, 'tampil'])->whereUuid(['organisasi', 'anggota'])->name('anggota.tampil');
+    Route::post('/anggota/{organisasi}/{anggota}/simpanan', [AnggotaController::class, 'catatSimpanan'])->whereUuid(['organisasi', 'anggota'])->name('anggota.simpanan');
+    Route::post('/anggota/{organisasi}/{anggota}/nonaktifkan', [AnggotaController::class, 'nonaktifkan'])->whereUuid(['organisasi', 'anggota'])->name('anggota.nonaktifkan');
 });
