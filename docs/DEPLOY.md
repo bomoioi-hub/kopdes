@@ -1,6 +1,6 @@
 # Panduan pemasangan KOPDES POS di hosting
 
-Panduan ini ditujukan untuk admin yang memasang aplikasi di server hosting atau VPS. Aplikasi tidak memerlukan langkah build Node, karena tampilan memakai Bootstrap dari CDN. Semua perintah dijalankan dari folder aplikasi.
+Panduan ini ditujukan untuk admin yang memasang aplikasi di server hosting atau VPS. Aplikasi tidak memerlukan langkah build Node, karena tampilan memakai Bootstrap dari CDN. Semua perintah dijalankan dari folder aplikasi. Untuk hosting gratis tanpa SSH, cron, dan `artisan` seperti InfinityFree, ikuti [DEPLOY-INFINITYFREE.md](DEPLOY-INFINITYFREE.md).
 
 ## Kebutuhan server
 

@@ -1,4 +1,4 @@
-<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/22dc6b3f-cde9-4f14-976b-3462716813aa" />
+![Kasir unit KOPDES POS dengan nota belanja](docs/gambar/06-kasir-unit.png)
 
 # KOPDES POS
 
@@ -7,6 +7,10 @@
 KOPDES POS adalah aplikasi untuk membantu koperasi desa dan kelurahan di Indonesia mengelola kegiatan hariannya. Aplikasi ini mencakup kasir (point of sale), stok barang, pembelian, distribusi barang ke unit, data anggota, simpanan, dan pembukuan keuangan. Data dari setiap unit juga bisa dikumpulkan secara berjenjang sampai ke tingkat provinsi dan nasional, sehingga pemerintah dan pengurus koperasi bisa melihat gambaran besar tanpa harus meminta laporan satu per satu.
 
 Aplikasi dibangun dengan Laravel 13 dan PHP 8.3 ke atas, memakai MariaDB untuk database nasional dan regional, SQLite untuk database lokal di komputer kasir unit, dan Bootstrap 5 untuk tampilan.
+
+## Demo daring
+
+Demo dengan data karangan berjalan di https://koperasi.infinityfree.io. Nama pengguna berupa alamat email: `nasional@kopdes.demo` (admin nasional), `sumut@kopdes.demo` (admin regional Sumatera Utara), `induk@kopdes.demo` dan `induk2@kopdes.demo` (pengurus koperasi induk), serta `kasir@kopdes.demo` dan `kasir2@kopdes.demo` (kasir unit). Kata sandinya tidak dicantumkan di repo karena ditetapkan oleh pemilik situs; mintalah kepada pengelola demo. Demo ini berjalan di hosting gratis tanpa cron dan tanpa perintah `artisan`, sehingga cadangan harian, sinkronisasi terjadwal, paket flashdisk, dan penerbitan kunci manajer tidak aktif di sana. Cara pemasangannya dijelaskan di [docs/DEPLOY-INFINITYFREE.md](docs/DEPLOY-INFINITYFREE.md).
 
 ## Siapa yang memakai aplikasi ini
 
@@ -159,13 +163,13 @@ php artisan test
 
 Nama database nasional uji sudah diatur di `phpunit.xml`, sedangkan nama pengguna dan kata sandinya diambil dari `KOPDES_NATIONAL_DB_USERNAME` dan `KOPDES_NATIONAL_DB_PASSWORD` di `.env`. Pengguna tersebut perlu hak penuh pada kedua database uji. Tes cadangan juga memerlukan program `mariadb-dump`.
 
-Setiap push ke `main` dan `develop` serta setiap pull request menjalankan seluruh tes di GitHub Actions pada PHP 8.3, 8.4, dan 8.5 dengan MariaDB 10.11. Saat ini ada 362 tes dengan 1.605 asersi, termasuk skenario wajib seperti paket yang sama tidak boleh diimpor dua kali dan stok yang tidak boleh menjadi negatif akibat transaksi bersamaan.
+Setiap push ke `main` dan `develop` serta setiap pull request menjalankan seluruh tes di GitHub Actions pada PHP 8.3, 8.4, dan 8.5 dengan MariaDB 10.11. Saat ini ada 364 tes dengan 1.616 asersi, termasuk skenario wajib seperti paket yang sama tidak boleh diimpor dua kali dan stok yang tidak boleh menjadi negatif akibat transaksi bersamaan.
 
 ## Status pengerjaan
 
 Fitur dari tahap pertama sampai kesembilan di ROADMAP.md sudah dibangun di branch `develop`, tetapi uji beban, uji oleh pengguna, dan peluncuran resmi belum dilakukan. Aplikasi sudah mencakup kasir offline dan sinkronisasi, transfer paket dengan enkripsi, pengelolaan kunci manajer, API baca, diskon dan PPN, pembayaran non-tunai, rekonsiliasi, produk dan harga, pengadaan dan distribusi, jatah stok, stok opname, retur penjualan, keanggotaan dan simpanan, akuntansi, tutup buku dan SHU, peta persebaran, ekspor CSV, jejak audit, dan cadangan harian.
 
-Untuk pemasangan di hosting, ikuti docs/DEPLOY.md. Prosedur cadangan dan pemulihan ada di docs/PEMULIHAN.md, catatan keamanan ada di AUDIT_KEAMANAN.md, rancangan database ada di DATABASE.md, dan panduan untuk setiap peran admin ada di PANDUAN_PENGGUNA.md.
+Untuk pemasangan di hosting, ikuti docs/DEPLOY.md, atau docs/DEPLOY-INFINITYFREE.md untuk hosting gratis tanpa SSH seperti InfinityFree. Prosedur cadangan dan pemulihan ada di docs/PEMULIHAN.md, catatan keamanan ada di AUDIT_KEAMANAN.md, rancangan database ada di DATABASE.md, dan panduan untuk setiap peran admin ada di PANDUAN_PENGGUNA.md.
 
 ## Catatan
 
