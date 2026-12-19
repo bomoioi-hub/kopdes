@@ -62,6 +62,10 @@ class MenuService
             $menu[] = ['label' => 'Distribusi', 'url' => route('distribusi.pilih')];
         }
 
+        if ($this->organisasiDenganIzin($pengguna, ['batas.tetapkan', 'stok.setujui_kenaikan_jatah', 'stok.ajukan_kenaikan_jatah']) !== []) {
+            $menu[] = ['label' => 'Jatah Stok', 'url' => route('jatah.pilih')];
+        }
+
         if ($this->cakupanDenganIzin($pengguna, 'organization', 'keuangan.tutup_buku') !== []) {
             $menu[] = ['label' => 'Tutup Buku & SHU', 'url' => route('tutup-buku.pilih')];
         }
