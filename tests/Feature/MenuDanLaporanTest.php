@@ -67,6 +67,16 @@ class MenuDanLaporanTest extends TestCase
             ->assertDontSee(route('laporan.regional'));
     }
 
+    public function test_beranda_tidak_menyebut_akun_tanpa_menu_jika_menu_ada(): void
+    {
+        $admin = $this->akun('Nasional Uji', 'admin_nasional', 'national');
+
+        $this->actingAs($admin)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Pilih laporan di menu atas')
+            ->assertDontSee('belum memiliki menu');
+    }
+
     public function test_admin_nasional_dapat_membuka_laporan_nasional(): void
     {
         $admin = $this->akun('Nasional Uji', 'admin_nasional', 'national');
@@ -77,14 +87,16 @@ class MenuDanLaporanTest extends TestCase
             ->assertSee('Tersedia');
     }
 
-    public function test_admin_unit_tidak_mendapat_menu_dan_ditolak_dari_laporan(): void
+    public function test_admin_unit_hanya_mendapat_menu_kasir_dan_ditolak_dari_laporan(): void
     {
         $unit = $this->akun('Unit Uji', 'admin_unit', 'organization', self::UJI_UNIT);
 
         $this->actingAs($unit)->get('/dashboard')
             ->assertOk()
-            ->assertSee('belum memiliki menu')
-            ->assertDontSee(route('laporan.nasional'));
+            ->assertSee(route('lokal.kasir'))
+            ->assertDontSee('belum memiliki menu')
+            ->assertDontSee(route('laporan.nasional'))
+            ->assertDontSee(route('laporan.keuangan'));
 
         $this->actingAs($unit)->get('/laporan/nasional')->assertForbidden();
         $this->actingAs($unit)->get('/laporan/keuangan/'.self::UJI_INDUK)->assertForbidden();
